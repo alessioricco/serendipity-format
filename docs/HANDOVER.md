@@ -55,11 +55,22 @@ v1.0.0 is released (tag `v1.0.0` on `main`). Everything landed through pull requ
   "Node package" below.
 - PR #4: CI and the Apache-2.0 license (chosen by the owner). See "CI" below.
 - PR #5: release v1.0.0: `CHANGELOG.md`, versions `1.0.0`, SPEC wording of `youtube.txt`.
+- PR #6: `PRODUCERS.md` brought up to date; audience and AI disclosure settled.
+
+Adoption:
+
+- myvideo-uploader reads v1 folders (its PR #9, pinned to `v1.0.0`). It validates with the
+  Python library, skips unsealed folders without failing the run, checks the seal again
+  right before upload, and takes metadata from `metadata.json` only, with
+  `made_for_kids` and `contains_synthetic_media` as written. Legacy folders still work,
+  with a deprecation warning. Captions are not uploaded yet: they wait for the YouTube API
+  audit.
 
 ## Not done yet
 
-See `TODO.md`: migrate the uploader, then the three producers, one pull request each in
-their own repositories, each pinning `v1.0.0`.
+See `TODO.md`: migrate the three producers (procedural-ambient-audio-engine, then
+AIVideoStudio, then Farbound), one pull request each in their own repositories, each
+pinning `v1.0.0`.
 
 ## Error codes used by the examples
 
