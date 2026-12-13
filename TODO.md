@@ -44,7 +44,8 @@
 
 ## 5. Adoption (in the other repositories, one PR each)
 
-- [ ] myvideo-uploader: read sealed v1 folders; keep legacy folders with a warning.
+- [x] myvideo-uploader: read sealed v1 folders; keep legacy folders with a warning
+  (its PR #9, pinned to `v1.0.0`).
 - [ ] AIVideoStudio: `metadata.json`, separate vertical folder, captions, thumbnail, seal.
 - [ ] Farbound: packaging, `metadata.json`, `source/setup.json`, `video.mp4`, seal.
 - [ ] procedural-ambient-audio-engine: Node package, structured chapters, `source/`, seal.
