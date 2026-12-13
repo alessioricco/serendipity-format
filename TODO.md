@@ -5,7 +5,7 @@
 - [x] Decide the open questions with the owner (2026-12-13): thumbnail required only for
   `kind: video`; no `publish_at` in metadata; no caption kind; `youtube.txt` mismatch is a
   warning. See `docs/HANDOVER.md`.
-- [ ] Add examples for `invalid_json`, `ready_schema`, `description_too_long`,
+- [x] Add examples for `invalid_json`, `ready_schema`, `description_too_long`,
   `invalid_folder_name`.
 - [ ] Merge `spec/v1-draft`.
 

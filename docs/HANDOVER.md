@@ -47,14 +47,14 @@ queue file.
 - Branch `spec/v1-draft` (pull request open) with:
   - `docs/SPEC.md` v1 draft,
   - `schema/metadata.schema.json`, `schema/ready.schema.json`,
-  - 21 example folders (5 valid, 16 invalid with expected error codes),
-  - `scripts/make_examples.py` and `scripts/check_schema.py`; all 21 examples behave as
+  - 25 example folders (5 valid, 20 invalid with expected error codes),
+  - `scripts/make_examples.py` and `scripts/check_schema.py`; all 25 examples behave as
     expected against the schemas (checked with `jsonschema`, Draft 2020-12),
   - this handover, `PRODUCERS.md`, `CLAUDE.md`, `TODO.md`.
 
 ## Not done yet
 
-See `TODO.md`. In short: add the remaining error examples, merge the spec, write the Python package, then the Node package, add CI, tag v1.0.0, then migrate
+See `TODO.md`. In short: merge the spec, write the Python package, then the Node package, add CI, tag v1.0.0, then migrate
 the uploader and the three producers one at a time.
 
 ## Error codes used by the examples
@@ -73,15 +73,16 @@ Both libraries must report these codes (one per failure kind):
 | `unexpected_file` | a top-level file or folder that the format does not allow |
 | `unlisted_file` | a file present but not listed in `ready.json` |
 | `checksum_mismatch` | size or SHA-256 differs from `ready.json` |
+| `invalid_json` | `metadata.json` or `ready.json` is not valid JSON |
+| `ready_schema` | `ready.json` fails the JSON Schema |
+| `description_too_long` | description over 5000 characters once chapter lines are added |
+| `invalid_folder_name` | folder name does not match the pattern in SPEC section 1 |
 
 Warnings (the folder stays valid) are named in `expected-warning.txt` of a valid example:
 
 | Code | Meaning |
 |---|---|
 | `youtube_txt_mismatch` | `youtube.txt` differs from what the library generates |
-
-Other codes the libraries will need but that have no example yet: `invalid_json`,
-`ready_schema`, `description_too_long` (with chapter lines), `invalid_folder_name`.
 
 ## Context worth knowing
 

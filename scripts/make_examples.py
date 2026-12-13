@@ -63,6 +63,20 @@ SHORT = {
 }
 
 
+THREE_CHAPTERS = [{"start_seconds": 0, "title": "A"},
+                  {"start_seconds": 120, "title": "B"},
+                  {"start_seconds": 300, "title": "C"}]
+
+# 4990 characters: within the schema's 5000, but over it once the chapter lines are added.
+LONG_DESCRIPTION = ("Slow ambient music over an alien landscape. " * 120)[:4990]
+
+
+def drop_sealed_at(folder: Path) -> None:
+    ready = json.loads((folder / "ready.json").read_text(encoding="utf-8"))
+    del ready["sealed_at"]
+    write_json(folder / "ready.json", ready)
+
+
 def write_json(path: Path, data: object) -> None:
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -145,6 +159,15 @@ def main() -> None:
          warning="youtube_txt_mismatch")
 
     make("invalid", "not-sealed", BASE, sealed=False, expected="not_ready")
+    make("invalid", "metadata-not-json", BASE,
+         before_seal=lambda f: (f / "metadata.json").write_text('{"format_version": 1,\n'),
+         expected="invalid_json")
+    make("invalid", "ready-missing-sealed-at", BASE, after_seal=drop_sealed_at,
+         expected="ready_schema")
+    make("invalid", "description-too-long-with-chapters",
+         {**BASE, "description": LONG_DESCRIPTION, "chapters": THREE_CHAPTERS},
+         expected="description_too_long")
+    make("invalid", "_leading-underscore", BASE, expected="invalid_folder_name")
     make("invalid", "wrong-format-version", {**BASE, "format_version": 2},
          expected="unsupported_format_version")
     make("invalid", "unknown-key", {**BASE, "visibility": "private"}, expected="metadata_schema")

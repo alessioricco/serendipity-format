@@ -1,0 +1,25 @@
+{
+  "format_version": 1,
+  "files": [
+    {
+      "path": "metadata.json",
+      "size": 450,
+      "sha256": "6a084d74d43ca6ab739f6ecce5891cd7fe458baada08ca73ba08ea3d09457d23"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "size": 27,
+      "sha256": "a9577e33a306b0b77b17733d5bcdf686d4d000cdd89f2f3d763190c3572f1a0a"
+    },
+    {
+      "path": "video.mp4",
+      "size": 51,
+      "sha256": "34a3e8ccd7de080818cedde8d812cded41fdd86b6598dc584d36eaa38920b18b"
+    },
+    {
+      "path": "youtube.txt",
+      "size": 135,
+      "sha256": "a5980c33e3e80a83a958eba529e0c7e34044005cc21aee997324ea96eeaf78d1"
+    }
+  ]
+}
