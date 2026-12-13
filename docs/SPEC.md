@@ -1,4 +1,4 @@
-# serendipity-format v1 (draft)
+# serendipity-format v1
 
 This document defines the folder that a producer app writes for one video to be uploaded to
 YouTube. The JSON Schemas in `schema/` are normative for the JSON files; this document is
@@ -113,7 +113,8 @@ TAGS
 <tag>, <tag>, ...
 ```
 
-Each section ends with one blank line; the file ends with a newline. If `metadata.json` and
+Sections are separated by one blank line. The file ends with a single newline after the
+tags line, which is empty when there are no tags. Lines end with `\n`. If `metadata.json` and
 `youtube.txt` disagree, `metadata.json` wins. A validator SHOULD report the difference as a
 warning (`youtube_txt_mismatch`), not as an error: the folder stays valid.
 

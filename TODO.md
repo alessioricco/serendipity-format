@@ -40,7 +40,7 @@
   check, Python tests on the installed package (3.11 and latest), Node tests (18, 22,
   current) with the parity test required.
 - [x] License: Apache-2.0 (`LICENSE`; `python/LICENSE` is a symlink so the wheel ships it).
-- [ ] `CHANGELOG.md`; tag `v1.0.0`.
+- [x] `CHANGELOG.md`; tag `v1.0.0`.
 
 ## 5. Adoption (in the other repositories, one PR each)
 

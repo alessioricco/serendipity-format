@@ -10,7 +10,7 @@ It defines one folder layout and one `metadata.json` format, published as:
 - a dependency-free Python package (`python/`);
 - a dependency-free Node/TypeScript package (repository root).
 
-Status: draft, not yet released. Start with `docs/SPEC.md`; contributors and Claude Code
+Status: v1.0.0 released; see `CHANGELOG.md`. Start with `docs/SPEC.md`; contributors and Claude Code
 sessions start with `CLAUDE.md` and `docs/HANDOVER.md`.
 
 ## Node

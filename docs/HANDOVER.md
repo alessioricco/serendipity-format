@@ -1,6 +1,6 @@
 # Handover
 
-State on 2026-12-13, written at the end of the session that created this repository.
+State on 2026-12-13, after the v1.0.0 release.
 
 ## Why this exists
 
@@ -43,33 +43,20 @@ queue file.
 
 ## Done
 
-- Repository created (public), `main` has only the README.
-- Branch `spec/v1-draft` (pull request open) with:
-  - `docs/SPEC.md` v1 draft,
-  - `schema/metadata.schema.json`, `schema/ready.schema.json`,
-  - 26 example folders (5 valid, 21 invalid with expected error codes),
-  - `scripts/make_examples.py` and `scripts/check_schema.py`; all 26 examples behave as
-    expected against the schemas (checked with `jsonschema`, Draft 2020-12),
-  - this handover, `PRODUCERS.md`, `CLAUDE.md`, `TODO.md`.
+v1.0.0 is released (tag `v1.0.0` on `main`). Everything landed through pull requests:
 
-- Spec merged to `main` (PR #1).
-- Python package in `python/` (branch `python/package`): `validate`, `verify`, `seal`,
-  `write_metadata`, the `Metadata` model, `final_description`, `youtube_txt`, a CLI, and 41
-  stdlib `unittest` tests, passing on Python 3.11 and 3.14. See "Python package" below.
-- Python package merged to `main` (PR #2).
-- Node package at the repository root (branch `node/package`): the same API in camelCase,
-  ESM, Node 18+, zero runtime dependencies, built with TypeScript 5.9 by `prepare`. 131
-  `node:test` tests against `dist/`, including a parity test that runs both libraries on
-  63 edge cases. See "Node package" below.
-- Node package merged to `main` (PR #3).
-- License: Apache-2.0, chosen by the owner.
-- CI (branch `ci/github-actions`): GitHub Actions on every pull request and on `main`. See
-  "CI" below.
+- PR #1: `docs/SPEC.md`, `schema/*.schema.json`, 26 example folders (5 valid, 21
+  invalid), `scripts/make_examples.py`, `scripts/check_schema.py`, these docs.
+- PR #2: the Python package in `python/`. See "Python package" below.
+- PR #3: the Node package at the repository root, and the Python/Node parity test. See
+  "Node package" below.
+- PR #4: CI and the Apache-2.0 license (chosen by the owner). See "CI" below.
+- PR #5: release v1.0.0: `CHANGELOG.md`, versions `1.0.0`, SPEC wording of `youtube.txt`.
 
 ## Not done yet
 
-See `TODO.md`. In short: write the Python package, then the Node package, add CI, tag v1.0.0, then migrate
-the uploader and the three producers one at a time.
+See `TODO.md`: migrate the uploader, then the three producers, one pull request each in
+their own repositories, each pinning `v1.0.0`.
 
 ## Error codes used by the examples
 
@@ -154,6 +141,13 @@ version comment together):
 - Python 3.11 and latest `3.x`: installs `./python` and tests the installed copy.
 - Node 18, 22 and current: `npm ci` (which builds through `prepare`), then `npm test` with
   `REQUIRE_PARITY=1`, so a missing Python fails the parity test instead of skipping it.
+
+`main` is protected by a repository ruleset named `main` (Settings, Rules, Rulesets): no
+deletion or force push, changes only through pull requests merged with a merge commit, no
+bypass, and the six checks above must pass. Their names are the job names: `Schemas and
+examples`, `Python 3.11`, `Python 3.x`, `Node 18`, `Node 22`, `Node current`. When a job
+is renamed or the matrix changes, update the ruleset's required checks in the same change,
+or pull requests stay blocked waiting for a check that never runs.
 
 ## Context worth knowing
 
