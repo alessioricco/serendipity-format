@@ -58,6 +58,14 @@ class TestWriteAndSeal(FolderCase):
         self.assertEqual([f["path"] for f in ready["files"]],
                          ["metadata.json", "thumbnail.jpg", "video.mp4", "youtube.txt"])
 
+    def test_write_metadata_from_dict_is_canonical(self) -> None:
+        data = metadata(duration_seconds=60.0).to_dict()
+        shuffled = dict(reversed(list(data.items())))
+        write_metadata(self.folder, shuffled)
+        written = (self.folder / "metadata.json").read_text(encoding="utf-8")
+        self.assertEqual(written, metadata().to_json())
+        self.assertIn('"duration_seconds": 60,', written)
+
     def test_write_metadata_unseals(self) -> None:
         seal(self.folder)
         write_metadata(self.folder, metadata(title="New title"))

@@ -248,13 +248,16 @@ def seal(folder: str | Path, *, sealed_at: datetime | None = None) -> dict[str, 
 def write_metadata(folder: str | Path, metadata: meta.Metadata | Mapping[str, Any]) -> None:
     """Write metadata.json and youtube.txt, creating the folder if needed.
 
-    Raises FormatError, and writes nothing, if the metadata is not valid. Removes
-    ready.json first: a changed folder is not complete until it is sealed again.
+    metadata.json is always written in the canonical form (key order of SPEC section 2,
+    whole numbers without `.0`), so both libraries write the same bytes. Raises
+    FormatError, and writes nothing, if the metadata is not valid. Removes ready.json
+    first: a changed folder is not complete until it is sealed again.
     """
     data = metadata.to_dict() if isinstance(metadata, meta.Metadata) else dict(metadata)
     problems = meta.check(data)
     if problems:
         raise FormatError(problems)
+    data = meta.Metadata.from_dict(data).to_dict()
     root = Path(folder)
     root.mkdir(parents=True, exist_ok=True)
     (root / READY).unlink(missing_ok=True)

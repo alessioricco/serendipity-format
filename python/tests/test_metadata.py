@@ -14,6 +14,7 @@ from serendipity_format import (
     final_description,
     tags_length,
 )
+from serendipity_format._json import dumps, js_number
 from serendipity_format.metadata import chapter_time, check
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
@@ -71,6 +72,9 @@ class TestSchemaEdges(unittest.TestCase):
         self.assertEqual(codes(base(format_version=True)), {"unsupported_format_version"})
         self.assertEqual(codes(base(duration_seconds=True)), {"metadata_schema"})
 
+    def test_infinity_is_not_a_number(self) -> None:
+        self.assertEqual(codes(base(duration_seconds=float("inf"))), {"metadata_schema"})
+
     def test_whole_float_is_version_one(self) -> None:
         self.assertEqual(codes(base(format_version=1.0)), set())
 
@@ -84,6 +88,26 @@ class TestSchemaEdges(unittest.TestCase):
     def test_two_chapters_is_a_schema_error(self) -> None:
         chapters = [{"start_seconds": 0, "title": "A"}, {"start_seconds": 300, "title": "B"}]
         self.assertEqual(codes(base(chapters=chapters)), {"metadata_schema"})
+
+
+class TestJsNumbers(unittest.TestCase):
+    def test_numbers_formatted_like_javascript(self) -> None:
+        cases = {
+            600.0: "600", 300.5: "300.5", 0.1: "0.1", 0.1 + 0.2: "0.30000000000000004",
+            1e-6: "0.000001", 1e-7: "1e-7", 1.5e-7: "1.5e-7", 1.5e16: "15000000000000000",
+            1e20: "100000000000000000000", 1e21: "1e+21", 1.25e300: "1.25e+300",
+            -0.0: "0", -2.5: "-2.5", float("inf"): "null",
+        }
+        for value, expected in cases.items():
+            with self.subTest(value=value):
+                self.assertEqual(js_number(value), expected)
+
+    def test_dumps_like_json_stringify(self) -> None:
+        value = {"a": [], "b": {}, "c": [1, 2.0, "\ud800é"], "d": {"e": None, "f": True}}
+        self.assertEqual(dumps(value), (
+            '{\n  "a": [],\n  "b": {},\n  "c": [\n    1,\n    2,\n    "\\ud800é"\n  ],\n'
+            '  "d": {\n    "e": null,\n    "f": true\n  }\n}\n'
+        ))
 
 
 class TestTextRules(unittest.TestCase):

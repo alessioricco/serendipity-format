@@ -9,6 +9,7 @@ silently ignored.
 from __future__ import annotations
 
 import json
+import math
 import re
 from functools import lru_cache
 from importlib import resources
@@ -24,14 +25,48 @@ _KEYWORDS = _ANNOTATIONS | {
 }
 
 
+# ECMA-262 classes, which JSON Schema patterns use; Python's differ for some characters.
+_ECMA_CLASSES = {
+    "d": "0-9",
+    "s": "\t\n\x0b\x0c\r \xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff",
+}
+
+
+def translate(pattern: str) -> str:
+    """Rewrite `\\d` and `\\s` to their ECMA-262 meaning, inside or outside a [...] class."""
+    out = []
+    in_class = False
+    i = 0
+    while i < len(pattern):
+        char = pattern[i]
+        if char == "\\" and i + 1 < len(pattern):
+            escaped = pattern[i + 1]
+            if escaped in _ECMA_CLASSES:
+                members = _ECMA_CLASSES[escaped]
+                out.append(members if in_class else f"[{members}]")
+            else:
+                out.append(pattern[i:i + 2])
+            i += 2
+            continue
+        if char == "[" and not in_class:
+            in_class = True
+        elif char == "]" and in_class:
+            in_class = False
+        out.append(char)
+        i += 1
+    return "".join(out)
+
+
 @lru_cache(maxsize=None)
 def _regex(pattern: str) -> re.Pattern[str]:
-    # ECMA-262 `\d` is ASCII-only; Python's matches any Unicode digit.
-    return re.compile(pattern.replace(r"\d", "[0-9]"))
+    return re.compile(translate(pattern))
 
 
 def _is_number(value: Any) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
+    # Python parses 1e400 as inf; Node parses it as Infinity, which is not a JSON number.
+    if isinstance(value, float):
+        return math.isfinite(value)
+    return isinstance(value, int) and not isinstance(value, bool)
 
 
 def _is_type(value: Any, kind: str) -> bool:
