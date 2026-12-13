@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "sealed_at": "2026-12-13T15:00:00Z",
+  "files": [
+    {
+      "path": "captions/en.vtt",
+      "size": 39,
+      "sha256": "39d545c8e6591ebc39e34b93c7fb2dcec7ff5be07e4533b1a616e3a6c1b96363"
+    },
+    {
+      "path": "captions/it.vtt",
+      "size": 39,
+      "sha256": "39d545c8e6591ebc39e34b93c7fb2dcec7ff5be07e4533b1a616e3a6c1b96363"
+    },
+    {
+      "path": "metadata.json",
+      "size": 1034,
+      "sha256": "2b547393b56a3ef0e1d798cc17934821a469156676fef3c949d7cfa69178b2d1"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "size": 27,
+      "sha256": "a9577e33a306b0b77b17733d5bcdf686d4d000cdd89f2f3d763190c3572f1a0a"
+    },
+    {
+      "path": "video.mp4",
+      "size": 38,
+      "sha256": "c866372d5f710a0e3da1e6eb343baed6a66c6a08e459ee97eae370ee01c0e007"
+    },
+    {
+      "path": "youtube.txt",
+      "size": 315,
+      "sha256": "fa3631cfe22007c145f991e912fbef602a672a39bdf90896b884373a1f65024e"
+    }
+  ]
+}

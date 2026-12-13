@@ -1,0 +1,8 @@
+TITLE
+How value is produced, in 30 seconds
+
+DESCRIPTION
+The fence pattern, explained.
+
+TAGS
+economics, explainer
