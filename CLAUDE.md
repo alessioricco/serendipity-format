@@ -52,7 +52,7 @@ examples/valid/*             folders that must validate
 examples/invalid/*           folders that must fail with expected-error.txt
 scripts/make_examples.py     regenerates examples/ (stdlib only)
 scripts/check_schema.py      checks the schemas against examples (needs jsonschema)
-python/                      Python package (to be written)
+python/                      Python package (bundles copies of schema/*.json)
 package.json + src/          Node/TypeScript package (to be written)
 ```
 
@@ -62,6 +62,8 @@ package.json + src/          Node/TypeScript package (to be written)
 python3 scripts/make_examples.py      # regenerate examples after changing the generator
 python3 -m venv .venv && .venv/bin/pip install jsonschema
 .venv/bin/python scripts/check_schema.py
+cp schema/*.schema.json python/src/serendipity_format/schemas/   # after a schema change
+(cd python && PYTHONPATH=src python3 -m unittest discover -s tests)
 ```
 
 ## Working conventions

@@ -180,6 +180,10 @@ def main() -> None:
          expected="metadata_schema")
     make("invalid", "tags-too-long", {**BASE, "tags": [f"tag number {i:02d}" for i in range(40)]},
          expected="tags_too_long")
+    make("invalid", "two-chapters",
+         {**BASE, "chapters": [{"start_seconds": 0, "title": "A"},
+                               {"start_seconds": 300, "title": "B"}]},
+         expected="metadata_schema")
     make("invalid", "chapters-too-close",
          {**BASE, "chapters": [{"start_seconds": 0, "title": "A"},
                                {"start_seconds": 5, "title": "B"},
