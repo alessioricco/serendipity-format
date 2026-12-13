@@ -32,13 +32,14 @@
 - [x] Tests against `examples/` (node:test).
 - [x] A small CLI (`npx serendipity-format validate|seal PATH`).
 - [x] Parity test: both libraries on the same edge cases (`test/parity.test.mjs`).
-- [ ] Merge `node/package`.
+- [x] Merge `node/package`.
 
 ## 4. Quality and release
 
-- [ ] GitHub Actions: schema check, Python tests (3.11 and latest), Node tests (18, 22 and
-  latest; they include the parity test, which needs Python on the runner).
-- [ ] Choose a license with the owner (none yet).
+- [x] GitHub Actions (`.github/workflows/ci.yml`): examples match the generator, schema
+  check, Python tests on the installed package (3.11 and latest), Node tests (18, 22,
+  current) with the parity test required.
+- [x] License: Apache-2.0 (`LICENSE`; `python/LICENSE` is a symlink so the wheel ships it).
 - [ ] `CHANGELOG.md`; tag `v1.0.0`.
 
 ## 5. Adoption (in the other repositories, one PR each)

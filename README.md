@@ -48,6 +48,10 @@ The API matches the Python package (`validate`, `verify`, `seal`, `writeMetadata
 
 See [`python/README.md`](python/README.md).
 
+## License
+
+Apache-2.0, see [`LICENSE`](LICENSE).
+
 ## Development
 
 ```bash
