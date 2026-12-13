@@ -1,0 +1,31 @@
+# Changelog
+
+Library versions follow [Semantic Versioning](https://semver.org/); tags are
+`vMAJOR.MINOR.PATCH`. `format_version` changes only for incompatible format changes
+(`docs/SPEC.md` section 6).
+
+## 1.0.0 - 2026-12-13
+
+First release. Format: `format_version: 1`.
+
+### Format
+
+- One folder per video: `video.mp4`, `metadata.json`, `youtube.txt`, a thumbnail (required
+  for `kind: video`, optional for `kind: short`), optional `captions/` and `source/`, and
+  `ready.json` written last with the size and SHA-256 of every file.
+- `metadata.json` validated by `schema/metadata.schema.json`, plus the rules a schema
+  cannot express: total tag length (YouTube counting), chapters (from 0, at least 10 s
+  each, within the video), description of at most 5000 characters including chapter
+  lines.
+- `youtube.txt` is a generated copy for people; a difference is a warning, not an error.
+- Scheduling is not part of the folder; captions have no kind.
+- Issue codes shared by both libraries, each covered by an example folder.
+
+### Libraries
+
+- Python 3.11+ (`python/`) and Node 18+ (repository root), both without runtime
+  dependencies: `validate`, `verify`, `seal`, `write_metadata` / `writeMetadata`, the
+  metadata model, `final_description` / `finalDescription`, `youtube_txt` / `youtubeTxt`,
+  and a `validate|seal` command line.
+- Both report the same codes and write byte-identical `metadata.json`, `youtube.txt` and
+  `ready.json`, checked by a parity test in CI.
