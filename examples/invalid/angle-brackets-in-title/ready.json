@@ -1,0 +1,26 @@
+{
+  "format_version": 1,
+  "sealed_at": "2026-12-13T15:00:00Z",
+  "files": [
+    {
+      "path": "metadata.json",
+      "size": 447,
+      "sha256": "d0f43a80d4e7bf260b1b85a7b9702522d9a6beea5cf431fa8177f0850de2f20d"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "size": 27,
+      "sha256": "a9577e33a306b0b77b17733d5bcdf686d4d000cdd89f2f3d763190c3572f1a0a"
+    },
+    {
+      "path": "video.mp4",
+      "size": 51,
+      "sha256": "bcc2f512b4baa56ba0bdcc75e6250ecb71fa4352be8aaac0606087fd58dd3af4"
+    },
+    {
+      "path": "youtube.txt",
+      "size": 132,
+      "sha256": "7b2f450cd26f7f94654536bc9da50115778d36eaa1ddb37c3f4834705c734da6"
+    }
+  ]
+}

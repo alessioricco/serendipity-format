@@ -1,0 +1,20 @@
+{
+  "format_version": 2,
+  "kind": "video",
+  "producer": {
+    "name": "example-producer",
+    "version": "1.0.0"
+  },
+  "created_at": "2026-12-13T14:00:00Z",
+  "duration_seconds": 600,
+  "title": "A quiet planet at dusk",
+  "description": "Ten minutes of slow ambient music over an alien landscape.",
+  "tags": [
+    "ambient",
+    "sleep music",
+    "space"
+  ],
+  "language": "en",
+  "made_for_kids": false,
+  "contains_synthetic_media": false
+}

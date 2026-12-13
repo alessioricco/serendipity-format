@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/alessioricco/serendipity-format/schema/ready.schema.json",
+  "title": "serendipity-format ready.json (format_version 1)",
+  "description": "Written last; marks a content folder as complete and lists its files. See docs/SPEC.md section 5.",
+  "type": "object",
+  "required": ["format_version", "sealed_at", "files"],
+  "properties": {
+    "format_version": { "const": 1 },
+    "sealed_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "files": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["path", "size", "sha256"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^(?!source/)(?!ready\\.json$)[^/.][^/]*(/[^/.][^/]*)*$"
+          },
+          "size": { "type": "integer", "minimum": 0 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
