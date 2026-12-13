@@ -21,21 +21,23 @@
 - [x] Small CLI: `python -m serendipity_format validate|seal PATH`.
 - [x] Tests run every folder in `examples/` and assert the expected error code, or the
   expected warning code from `expected-warning.txt`.
-- [ ] Merge `python/package`.
+- [x] Merge `python/package`.
 
 ## 3. Node package (repository root)
 
-- [ ] `package.json` (ESM, `exports`, `types`, `prepare` build), `src/*.ts`, zero runtime
+- [x] `package.json` (ESM, `exports`, `types`, `prepare` build), `src/*.ts`, zero runtime
   dependencies, Node 18+.
-- [ ] Same API as Python: `validate`, `writeMetadata`, `seal`, `verify`, `finalDescription`,
+- [x] Same API as Python: `validate`, `writeMetadata`, `seal`, `verify`, `finalDescription`,
   `youtubeTxt`, same error codes.
-- [ ] Tests against `examples/` (node:test).
-- [ ] A small CLI (`npx serendipity-format validate|seal PATH`).
+- [x] Tests against `examples/` (node:test).
+- [x] A small CLI (`npx serendipity-format validate|seal PATH`).
+- [x] Parity test: both libraries on the same edge cases (`test/parity.test.mjs`).
+- [ ] Merge `node/package`.
 
 ## 4. Quality and release
 
-- [ ] GitHub Actions: schema check, Python tests, Node tests, a parity test that both
-  libraries produce byte-identical `youtube.txt` and `ready.json` for the examples.
+- [ ] GitHub Actions: schema check, Python tests (3.11 and latest), Node tests (18, 22 and
+  latest; they include the parity test, which needs Python on the runner).
 - [ ] Choose a license with the owner (none yet).
 - [ ] `CHANGELOG.md`; tag `v1.0.0`.
 
