@@ -1,0 +1,98 @@
+# Marketing layer: design note
+
+Status: proposal. Nothing here is built yet. The open decisions are listed at the end and
+in `TODO.md`.
+
+## Goal
+
+Better titles, descriptions, tags and thumbnails for every video, from every app, without
+each app building its own tools.
+
+## Where it lives
+
+A separate tool in its own repository (working name `serendipity-marketing`), run as its
+own step between the producer and the seal:
+
+```
+producer ──► folder (unsealed) ──► marketing tool ──► seal ──► uploader
+             video, metadata.json   SEO text, thumbnail     ready.json
+```
+
+Not in this library:
+
+- It needs dependencies (an LLM client, an image library, fonts). This library has none,
+  and must stay that way (Farbound runs stdlib-only Python).
+- It talks to outside services. This library never does.
+- It will change often. The format should almost never change.
+
+Not in the uploader:
+
+- The uploader sends `metadata.json` exactly as written. Changing text or thumbnails at
+  upload time would make YouTube differ from the sealed folder.
+- Updating videos that are already live is a different job (the YouTube API's update
+  calls). If it is wanted, that part belongs in the uploader.
+
+## How it works on a folder
+
+The marketing tool is an editor of the folder, on the producer's side. It is not a
+consumer, so it may read and write `source/`.
+
+1. Read `metadata.json` with the format library. Refuse a folder that is sealed, unless
+   asked to reopen it (see "Seal point").
+2. Write suggestions to `source/marketing/`, for example `suggestions.json` with title
+   options, a description hook and ranked tags. Nothing else changes yet.
+3. Apply the chosen suggestions: write `metadata.json` and `youtube.txt` with the format
+   library (`write_metadata` / `writeMetadata`). The library's checks still apply: title
+   1–100, total tags 500, chapters valid.
+4. Thumbnail: draw a phrase on a base frame. Keep the clean frame as
+   `source/thumbnail-base.jpg` so the text can be redrawn. Write the result as the
+   folder's one `thumbnail.{jpg,png}`, within YouTube's size limits.
+5. Validate the folder, then seal it (or leave sealing to the producer's existing step).
+
+No format change is needed for any of this: drafts live in `source/`, which consumers
+ignore and the seal does not cover.
+
+## Choice, not overwrite
+
+The producer's text is the default. The tool suggests; a person picks, or an app turns on
+automatic mode in its own settings. Automatic mode applies the first suggestion and
+records what it replaced in `source/marketing/`.
+
+The tool never changes `made_for_kids` or `contains_synthetic_media`. Those stay the
+producer app's settings.
+
+## Seal point
+
+Today the producers seal as their last step (the ambient engine seals in `rec.sh` right
+after copying). The marketing step must run before that. Two options:
+
+- **A. The marketing step seals.** Producers get a setting to deliver unsealed, and the
+  marketing tool seals after it runs. Clean, but each producer changes.
+- **B. Reopen and reseal.** The tool removes `ready.json`, edits, validates and seals
+  again. No producer change. Safe only before upload: the uploader identifies a folder by
+  the hash of `ready.json`, so a folder edited after upload looks new and would be
+  uploaded again. The tool should refuse to reopen a folder the uploader has recorded.
+
+## Features, in a likely order
+
+1. SEO text: title options, a description hook for the first two lines, tags ranked to
+   fit 500 characters.
+2. Thumbnail text overlay, with per-brand fonts and colours, and size checks.
+3. Frame scoring for the base frame (like Farbound's).
+4. Translated titles and descriptions. This needs a new optional field in
+   `metadata.json` (a minor, compatible change to format v1) and uploader support.
+5. A queue file: which sealed folders to upload, when, and to which channel.
+
+## Language and packaging
+
+Python 3.11+, installed from git and pinned to a tag like the format library. The
+uploader's existing LLM code is the starting point. API keys stay in the tool's local
+configuration, never in folders and never in a repository.
+
+## Open decisions
+
+- Seal point: A or B.
+- Approval by a person, automatic per app, or both.
+- Which LLM provider, and where its key lives.
+- Which feature goes first.
+- One tool for every brand, or brand settings per app.

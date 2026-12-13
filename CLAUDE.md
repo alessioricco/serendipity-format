@@ -46,6 +46,7 @@ git, pinned to a tag.
 docs/SPEC.md                 the standard (normative)
 docs/HANDOVER.md             state of the work, decisions, context
 docs/PRODUCERS.md            what each app writes today, and how it migrates
+docs/MARKETING.md            design note: SEO and thumbnail tools (separate tool)
 schema/metadata.schema.json  JSON Schema for metadata.json
 schema/ready.schema.json     JSON Schema for ready.json
 examples/valid/*             folders that must validate
