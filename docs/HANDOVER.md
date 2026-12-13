@@ -30,6 +30,9 @@ queue file.
 - `ready.json`, written last by the step that makes the folder final on the upload machine,
   lists every file with size and SHA-256. No `ready.json`, no upload.
 - `duration_seconds` is required: chapter rules and `M:SS` vs `H:MM:SS` depend on it.
+- `made_for_kids` and `contains_synthetic_media` are settings of each producer app, passed
+  explicitly when it builds metadata; no defaults in the libraries. No app is made for kids;
+  only AIVideoStudio is AI-generated. See `PRODUCERS.md`.
 - Text limits follow YouTube and the uploader's existing checks: title 1-100, description
   5000 including chapter lines, no `<` or `>`, total tag length 500 counted the YouTube way.
 - Thumbnail: exactly one for `kind: video`; zero or one for `kind: short` (YouTube's API
