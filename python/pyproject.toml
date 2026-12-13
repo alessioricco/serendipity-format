@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "serendipity-format"
+dynamic = ["version"]
+description = "Read, write and validate serendipity-format video upload folders"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+serendipity-format = "serendipity_format.cli:main"
+
+[tool.hatch.version]
+path = "src/serendipity_format/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/serendipity_format"]

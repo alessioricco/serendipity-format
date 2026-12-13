@@ -7,20 +7,21 @@
   warning. See `docs/HANDOVER.md`.
 - [x] Add examples for `invalid_json`, `ready_schema`, `description_too_long`,
   `invalid_folder_name`.
-- [ ] Merge `spec/v1-draft`.
+- [x] Merge `spec/v1-draft`.
 
 ## 2. Python package (`python/`)
 
-- [ ] Package `serendipity_format`, Python 3.11+, stdlib only, `pyproject.toml` installable
+- [x] Package `serendipity_format`, Python 3.11+, stdlib only, `pyproject.toml` installable
   with `#subdirectory=python`.
-- [ ] `validate(folder) -> list[Issue]` with the error codes in `docs/HANDOVER.md`.
-- [ ] Metadata model (dataclasses) with `to_json` / `from_json`.
-- [ ] `final_description(metadata)` (SPEC section 3) and `youtube_txt(metadata)` (section 4).
-- [ ] `write_metadata(folder, metadata)` writing `metadata.json` and `youtube.txt`.
-- [ ] `seal(folder)` writing `ready.json`; `verify(folder, checksums=True)`.
-- [ ] Small CLI: `python -m serendipity_format validate|seal PATH`.
-- [ ] Tests run every folder in `examples/` and assert the expected error code, or the
+- [x] `validate(folder) -> list[Issue]` with the error codes in `docs/HANDOVER.md`.
+- [x] Metadata model (dataclasses) with `to_json` / `from_json`.
+- [x] `final_description(metadata)` (SPEC section 3) and `youtube_txt(metadata)` (section 4).
+- [x] `write_metadata(folder, metadata)` writing `metadata.json` and `youtube.txt`.
+- [x] `seal(folder)` writing `ready.json`; `verify(folder, checksums=True)`.
+- [x] Small CLI: `python -m serendipity_format validate|seal PATH`.
+- [x] Tests run every folder in `examples/` and assert the expected error code, or the
   expected warning code from `expected-warning.txt`.
+- [ ] Merge `python/package`.
 
 ## 3. Node package (repository root)
 

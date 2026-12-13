@@ -47,14 +47,19 @@ queue file.
 - Branch `spec/v1-draft` (pull request open) with:
   - `docs/SPEC.md` v1 draft,
   - `schema/metadata.schema.json`, `schema/ready.schema.json`,
-  - 25 example folders (5 valid, 20 invalid with expected error codes),
-  - `scripts/make_examples.py` and `scripts/check_schema.py`; all 25 examples behave as
+  - 26 example folders (5 valid, 21 invalid with expected error codes),
+  - `scripts/make_examples.py` and `scripts/check_schema.py`; all 26 examples behave as
     expected against the schemas (checked with `jsonschema`, Draft 2020-12),
   - this handover, `PRODUCERS.md`, `CLAUDE.md`, `TODO.md`.
 
+- Spec merged to `main` (PR #1).
+- Python package in `python/` (branch `python/package`): `validate`, `verify`, `seal`,
+  `write_metadata`, the `Metadata` model, `final_description`, `youtube_txt`, a CLI, and 37
+  stdlib `unittest` tests, passing on Python 3.11 and 3.14. See "Python package" below.
+
 ## Not done yet
 
-See `TODO.md`. In short: merge the spec, write the Python package, then the Node package, add CI, tag v1.0.0, then migrate
+See `TODO.md`. In short: write the Python package, then the Node package, add CI, tag v1.0.0, then migrate
 the uploader and the three producers one at a time.
 
 ## Error codes used by the examples
@@ -65,9 +70,9 @@ Both libraries must report these codes (one per failure kind):
 |---|---|
 | `not_ready` | no `ready.json` |
 | `unsupported_format_version` | `format_version` is not 1 |
-| `metadata_schema` | `metadata.json` fails the JSON Schema (unknown key, missing key, bad type, `<`/`>`) |
+| `metadata_schema` | `metadata.json` fails the JSON Schema (unknown key, missing key, bad type, `<`/`>`, fewer than 3 chapters) |
 | `tags_too_long` | total tag length over 500 (YouTube counting) |
-| `invalid_chapters` | fewer than 3, not from 0, not increasing, shorter than 10 s, or past the end |
+| `invalid_chapters` | not from 0, not increasing, shorter than 10 s, or past the end |
 | `thumbnail_count` | more than one thumbnail, or none for `kind: video` |
 | `missing_file` | a required or sealed file is missing |
 | `unexpected_file` | a top-level file or folder that the format does not allow |
@@ -83,6 +88,37 @@ Warnings (the folder stays valid) are named in `expected-warning.txt` of a valid
 | Code | Meaning |
 |---|---|
 | `youtube_txt_mismatch` | `youtube.txt` differs from what the library generates |
+
+## Python package
+
+- Zero dependencies. The schemas are bundled as copies in
+  `python/src/serendipity_format/schemas/` and checked by a small JSON Schema checker that
+  supports only the keywords our schemas use; an unknown keyword is an error at load time.
+  A test fails if the copies differ from `schema/`.
+- `validate` reports everything it finds, deduplicated by (code, path). An unknown
+  `format_version`, a schema failure or JSON that does not parse stops the checks of that
+  file, so the examples report exactly one code.
+- `write_metadata` validates first and removes `ready.json`: a changed folder is not complete
+  until sealed again. `seal` refuses a folder with errors. Writes go through a hidden
+  temporary file and a rename.
+- Caption files with a bad name, a duplicate language (`en.vtt` + `en.srt`) or a
+  subfolder in `captions/` are `unexpected_file`.
+- The tests copy each example to a temporary folder of the same name without
+  `expected-*.txt`, and check that the codes reported are exactly the expected ones. They
+  also check that `seal` and `youtube_txt` reproduce the examples byte for byte.
+
+### Parity traps for the Node library
+
+The Python code already handles these; Node must match:
+
+- Lengths count Unicode code points (`[...s].length`), not UTF-16 units (`s.length`).
+- Schema `\d` is ASCII-only in both; Python needs a rewrite, Node does not. Schema `\s`
+  (hashtags) differs slightly between the engines for rare characters; accept it.
+- `5.0` is an integer and equals `1`-style constants; `true` is not `1`.
+- JSON: reject a BOM, `NaN` and `Infinity` (Node's `JSON.parse` already does).
+- Output: `JSON.stringify(v, null, 2) + "\n"`; whole floats in `duration_seconds` and
+  `start_seconds` written as integers; `metadata.json` keys in SPEC section 2 order, then
+  `x-` keys; `ready.json` files sorted by path.
 
 ## Context worth knowing
 
