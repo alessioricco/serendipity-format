@@ -1,0 +1,18 @@
+{
+  "format_version": 1,
+  "kind": "short",
+  "producer": {
+    "name": "aivideostudio"
+  },
+  "created_at": "2026-12-13T14:00:00Z",
+  "duration_seconds": 600,
+  "title": "How value is produced, in 30 seconds",
+  "description": "The fence pattern, explained.",
+  "tags": [
+    "economics",
+    "explainer"
+  ],
+  "language": "en",
+  "made_for_kids": false,
+  "contains_synthetic_media": true
+}

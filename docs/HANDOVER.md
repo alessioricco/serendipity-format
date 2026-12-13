@@ -32,6 +32,14 @@ queue file.
 - `duration_seconds` is required: chapter rules and `M:SS` vs `H:MM:SS` depend on it.
 - Text limits follow YouTube and the uploader's existing checks: title 1-100, description
   5000 including chapter lines, no `<` or `>`, total tag length 500 counted the YouTube way.
+- Thumbnail: exactly one for `kind: video`; zero or one for `kind: short` (YouTube's API
+  cannot reliably set a custom thumbnail on a Short).
+- No `publish_at` in `metadata.json`: scheduling is the uploader's run (`--publish-at`) or,
+  later, the queue file. A sealed folder never changes to be rescheduled. It can return as
+  an optional field later without breaking v1; removing it later would have broken v1.
+- Captions have no kind in v1: each file is uploaded as a normal track for its language.
+- `youtube.txt` differing from `metadata.json` is a warning (`youtube_txt_mismatch`), never
+  an error: consumers don't read it.
 
 ## Done
 
@@ -39,15 +47,14 @@ queue file.
 - Branch `spec/v1-draft` (pull request open) with:
   - `docs/SPEC.md` v1 draft,
   - `schema/metadata.schema.json`, `schema/ready.schema.json`,
-  - 17 example folders (3 valid, 14 invalid with expected error codes),
-  - `scripts/make_examples.py` and `scripts/check_schema.py`; all 17 examples behave as
+  - 21 example folders (5 valid, 16 invalid with expected error codes),
+  - `scripts/make_examples.py` and `scripts/check_schema.py`; all 21 examples behave as
     expected against the schemas (checked with `jsonschema`, Draft 2020-12),
   - this handover, `PRODUCERS.md`, `CLAUDE.md`, `TODO.md`.
 
 ## Not done yet
 
-See `TODO.md`. In short: settle the open questions in SPEC.md section 7 with the owner, merge
-the spec, write the Python package, then the Node package, add CI, tag v1.0.0, then migrate
+See `TODO.md`. In short: add the remaining error examples, merge the spec, write the Python package, then the Node package, add CI, tag v1.0.0, then migrate
 the uploader and the three producers one at a time.
 
 ## Error codes used by the examples
@@ -61,15 +68,20 @@ Both libraries must report these codes (one per failure kind):
 | `metadata_schema` | `metadata.json` fails the JSON Schema (unknown key, missing key, bad type, `<`/`>`) |
 | `tags_too_long` | total tag length over 500 (YouTube counting) |
 | `invalid_chapters` | fewer than 3, not from 0, not increasing, shorter than 10 s, or past the end |
-| `thumbnail_count` | zero or more than one thumbnail |
+| `thumbnail_count` | more than one thumbnail, or none for `kind: video` |
 | `missing_file` | a required or sealed file is missing |
 | `unexpected_file` | a top-level file or folder that the format does not allow |
 | `unlisted_file` | a file present but not listed in `ready.json` |
 | `checksum_mismatch` | size or SHA-256 differs from `ready.json` |
 
+Warnings (the folder stays valid) are named in `expected-warning.txt` of a valid example:
+
+| Code | Meaning |
+|---|---|
+| `youtube_txt_mismatch` | `youtube.txt` differs from what the library generates |
+
 Other codes the libraries will need but that have no example yet: `invalid_json`,
-`ready_schema`, `description_too_long` (with chapter lines), `invalid_folder_name`,
-`youtube_txt_mismatch` (warning only).
+`ready_schema`, `description_too_long` (with chapter lines), `invalid_folder_name`.
 
 ## Context worth knowing
 

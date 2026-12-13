@@ -2,12 +2,9 @@
 
 ## 1. Finish the v1 spec
 
-- [ ] Decide the open questions in `docs/SPEC.md` section 7 with the owner:
-  - thumbnail required? (AIVideoStudio has none yet)
-  - `publish_at` in metadata or only in the uploader's run?
-  - caption `kind` (subtitles vs closed captions)?
-- [ ] Decide whether `youtube.txt` must match `metadata.json` exactly (error) or only
-  warn when it differs.
+- [x] Decide the open questions with the owner (2026-12-13): thumbnail required only for
+  `kind: video`; no `publish_at` in metadata; no caption kind; `youtube.txt` mismatch is a
+  warning. See `docs/HANDOVER.md`.
 - [ ] Add examples for `invalid_json`, `ready_schema`, `description_too_long`,
   `invalid_folder_name`.
 - [ ] Merge `spec/v1-draft`.
@@ -22,7 +19,8 @@
 - [ ] `write_metadata(folder, metadata)` writing `metadata.json` and `youtube.txt`.
 - [ ] `seal(folder)` writing `ready.json`; `verify(folder, checksums=True)`.
 - [ ] Small CLI: `python -m serendipity_format validate|seal PATH`.
-- [ ] Tests run every folder in `examples/` and assert the expected code.
+- [ ] Tests run every folder in `examples/` and assert the expected error code, or the
+  expected warning code from `expected-warning.txt`.
 
 ## 3. Node package (repository root)
 

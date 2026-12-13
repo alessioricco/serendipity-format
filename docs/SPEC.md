@@ -13,7 +13,7 @@ separate folder with `"kind": "short"`.
 ```
 <slug>/
   video.mp4            required
-  thumbnail.jpg        required (or thumbnail.jpeg / thumbnail.png, exactly one)
+  thumbnail.jpg        required for kind video, optional for kind short (or .jpeg / .png)
   metadata.json        required, upload metadata (schema/metadata.schema.json)
   youtube.txt          required, human-readable copy of metadata.json (section 4)
   captions/            optional, <language>.vtt or <language>.srt files
@@ -27,10 +27,15 @@ Rules:
 - No other files or folders are allowed at the top level. Hidden files (names starting
   with `.`) are ignored by consumers and MUST NOT be listed in `ready.json`.
 - `video.mp4` MUST be an MP4 file accepted by YouTube.
+- A folder with `"kind": "video"` MUST have exactly one thumbnail file
+  (`thumbnail.jpg`, `thumbnail.jpeg` or `thumbnail.png`). A folder with `"kind": "short"`
+  MAY have one and MUST NOT have more than one; without one, YouTube picks a frame.
 - The thumbnail MUST be a JPEG or PNG no larger than 2 MB; 1280x720 (16:9) is
   recommended for `kind: video`, 1080x1920 for `kind: short`.
 - Caption files are named after the language of the captions as a BCP 47 tag, for example
-  `captions/en.vtt`, `captions/pt-BR.srt`. At most one file per language.
+  `captions/en.vtt`, `captions/pt-BR.srt`. At most one file per language. Each file is
+  uploaded as a normal caption track for its language; v1 does not distinguish subtitles
+  from closed captions.
 - Generator settings, logs, intermediate renders and anything else app-specific go in
   `source/`. Consumers MUST NOT read it.
 - Where folders live (for example `serendipity.here/<app>/<category>/<slug>/`) is decided by
@@ -54,13 +59,15 @@ UTF-8 JSON object, validated by `schema/metadata.schema.json`.
 | `language` | BCP 47 tag, e.g. `"en"` | yes | Language of title and description. |
 | `category` | string | no | Producer's category name; the uploader maps it to a playlist and a YouTube category. |
 | `playlist_id` | string | no | Explicit YouTube playlist ID; overrides the category mapping. |
-| `publish_at` | RFC 3339 date-time with offset | no | Requested publication time. |
 | `made_for_kids` | boolean | yes | YouTube audience setting. |
 | `contains_synthetic_media` | boolean | yes | YouTube altered or synthetic content disclosure. |
 | `social` | object | no | `caption` (string), `hashtags` (array of strings without `#`), for other platforms. The uploader ignores it. |
 | `x-<name>` | any | no | Producer-specific data. Consumers ignore keys starting with `x-`. |
 
 No other keys are allowed.
+
+Scheduling (when a video goes public) is not part of the folder: it is decided by the
+uploader when it runs, so a sealed folder never has to change to be rescheduled.
 
 ### 2.1 Text limits
 
@@ -107,7 +114,8 @@ TAGS
 ```
 
 Each section ends with one blank line; the file ends with a newline. If `metadata.json` and
-`youtube.txt` disagree, `metadata.json` wins.
+`youtube.txt` disagree, `metadata.json` wins. A validator SHOULD report the difference as a
+warning (`youtube_txt_mismatch`), not as an error: the folder stays valid.
 
 ## 5. ready.json: the folder is complete
 
@@ -142,9 +150,3 @@ hidden files and anything under `source/`, with its size and SHA-256:
 - Compatible additions (new optional fields) are released as new minor versions of the
   libraries and do not change `format_version`.
 - The libraries are tagged `vMAJOR.MINOR.PATCH`; producers pin a tag.
-
-## 7. Open questions for v1
-
-- Should the thumbnail stay required? AIVideoStudio does not produce one yet.
-- Should `publish_at` live here, or only in the uploader's run (`--publish-at`)?
-- Should caption files carry a `kind` (subtitles vs. closed captions)?

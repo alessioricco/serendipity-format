@@ -3,8 +3,9 @@
 Run from the repository root:  python3 scripts/make_examples.py
 
 Every folder under examples/valid/ must pass validation; every folder under examples/invalid/
-must fail with the rule named in its `expected-error.txt` (which is not part of the folder
-format and is ignored when listing files). Videos and images are tiny placeholder bytes: the
+must fail with the rule named in its `expected-error.txt`. A valid folder may have an
+`expected-warning.txt` naming the one warning a validator must report. Neither file is part
+of the folder format; both are ignored when listing files. Videos and images are tiny placeholder bytes: the
 format does not inspect media content.
 """
 
@@ -18,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent / "examples"
 SEALED_AT = "2026-12-13T15:00:00Z"
 EXPECTED = "expected-error.txt"
+EXPECTED_WARNING = "expected-warning.txt"
 
 BASE = {
     "format_version": 1,
@@ -46,7 +48,6 @@ FULL = {
         {"start_seconds": 300.5, "title": "Night over the oases"},
     ],
     "category": "alien",
-    "publish_at": "2027-01-02T17:00:00Z",
     "social": {"caption": "A pulsar over red sun oases.", "hashtags": ["ambient", "space"]},
     "x-farbound": {"planet": "pl-1-0m2mfdp", "minutes": 10},
 }
@@ -89,7 +90,7 @@ def seal(folder: Path) -> None:
     files = []
     for path in sorted(folder.rglob("*")):
         rel = path.relative_to(folder).as_posix()
-        if not path.is_file() or rel in ("ready.json", EXPECTED):
+        if not path.is_file() or rel in ("ready.json", EXPECTED, EXPECTED_WARNING):
             continue
         if rel.startswith("source/") or any(part.startswith(".") for part in rel.split("/")):
             continue
@@ -98,13 +99,15 @@ def seal(folder: Path) -> None:
     write_json(folder / "ready.json", {"format_version": 1, "sealed_at": SEALED_AT, "files": files})
 
 
-def make(group: str, name: str, meta: dict, *, thumbnail: str = "thumbnail.jpg",
+def make(group: str, name: str, meta: dict, *, thumbnail: str | None = "thumbnail.jpg",
          captions: tuple[str, ...] = (), source: bool = False, sealed: bool = True,
-         expected: str | None = None, after_seal=None, before_seal=None) -> Path:
+         expected: str | None = None, warning: str | None = None,
+         after_seal=None, before_seal=None) -> Path:
     folder = ROOT / group / name
     folder.mkdir(parents=True)
     (folder / "video.mp4").write_bytes(b"placeholder video bytes for " + name.encode())
-    (folder / thumbnail).write_bytes(b"placeholder thumbnail bytes")
+    if thumbnail:
+        (folder / thumbnail).write_bytes(b"placeholder thumbnail bytes")
     write_json(folder / "metadata.json", meta)
     (folder / "youtube.txt").write_text(youtube_txt(meta), encoding="utf-8")
     for language in captions:
@@ -123,21 +126,30 @@ def make(group: str, name: str, meta: dict, *, thumbnail: str = "thumbnail.jpg",
         after_seal(folder)
     if expected:
         (folder / EXPECTED).write_text(expected + "\n", encoding="utf-8")
+    if warning:
+        (folder / EXPECTED_WARNING).write_text(warning + "\n", encoding="utf-8")
     return folder
 
 
 def main() -> None:
-    if ROOT.exists():
-        shutil.rmtree(ROOT)
+    for group in ("valid", "invalid"):
+        if (ROOT / group).exists():
+            shutil.rmtree(ROOT / group)
 
     make("valid", "minimal-video", BASE)
     make("valid", "full-video", FULL, captions=("en", "it"), source=True)
     make("valid", "short", SHORT, thumbnail="thumbnail.png")
+    make("valid", "short-without-thumbnail", SHORT, thumbnail=None)
+    make("valid", "stale-youtube-txt", BASE,
+         before_seal=lambda f: (f / "youtube.txt").write_text("TITLE\nAn older title\n"),
+         warning="youtube_txt_mismatch")
 
     make("invalid", "not-sealed", BASE, sealed=False, expected="not_ready")
     make("invalid", "wrong-format-version", {**BASE, "format_version": 2},
          expected="unsupported_format_version")
     make("invalid", "unknown-key", {**BASE, "visibility": "private"}, expected="metadata_schema")
+    make("invalid", "publish-at-key", {**BASE, "publish_at": "2027-01-02T17:00:00Z"},
+         expected="metadata_schema")
     make("invalid", "missing-required-key",
          {k: v for k, v in BASE.items() if k != "contains_synthetic_media"},
          expected="metadata_schema")
@@ -163,6 +175,7 @@ def main() -> None:
     make("invalid", "two-thumbnails", BASE,
          before_seal=lambda f: (f / "thumbnail.png").write_bytes(b"second thumbnail"),
          expected="thumbnail_count")
+    make("invalid", "video-without-thumbnail", BASE, thumbnail=None, expected="thumbnail_count")
     make("invalid", "missing-video", BASE,
          after_seal=lambda f: (f / "video.mp4").unlink(), expected="missing_file")
     make("invalid", "extra-file", BASE,

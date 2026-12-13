@@ -31,7 +31,8 @@ Migration:
 - Deliver the vertical version as its own folder (`kind: short`), with `social` for the
   caption/hashtags and `shorts_title` as `title`.
 - Captions to `captions/<lang>.vtt` (and/or `.srt`).
-- Produce a thumbnail (the only real gap).
+- Produce a thumbnail for the long video (the only real gap). The vertical Short may go
+  without one.
 - Keep `youtube.md` and anything else in `source/`.
 - Seal with `ready.json` at the end of `pull_videos.sh`, after the copy is verified.
 

@@ -107,9 +107,6 @@
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]{10,64}$"
     },
-    "publish_at": {
-      "$ref": "#/$defs/datetime"
-    },
     "made_for_kids": {
       "type": "boolean"
     },
