@@ -54,8 +54,13 @@ queue file.
 
 - Spec merged to `main` (PR #1).
 - Python package in `python/` (branch `python/package`): `validate`, `verify`, `seal`,
-  `write_metadata`, the `Metadata` model, `final_description`, `youtube_txt`, a CLI, and 37
+  `write_metadata`, the `Metadata` model, `final_description`, `youtube_txt`, a CLI, and 41
   stdlib `unittest` tests, passing on Python 3.11 and 3.14. See "Python package" below.
+- Python package merged to `main` (PR #2).
+- Node package at the repository root (branch `node/package`): the same API in camelCase,
+  ESM, Node 18+, zero runtime dependencies, built with TypeScript 5.9 by `prepare`. 131
+  `node:test` tests against `dist/`, including a parity test that runs both libraries on
+  63 edge cases. See "Node package" below.
 
 ## Not done yet
 
@@ -107,18 +112,33 @@ Warnings (the folder stays valid) are named in `expected-warning.txt` of a valid
   `expected-*.txt`, and check that the codes reported are exactly the expected ones. They
   also check that `seal` and `youtube_txt` reproduce the examples byte for byte.
 
-### Parity traps for the Node library
+## Node package
 
-The Python code already handles these; Node must match:
+- Reads the schemas straight from `schema/` (npm installs the whole package from git), so
+  there is no copy to keep in sync. Same small schema checker as Python, same rule.
+- Synchronous API like Python's. SHA-256 is computed in 1 MiB chunks, so large videos are
+  not loaded into memory.
+- `writeMetadata` round-trips the object through JSON first, so `undefined` optional
+  fields are dropped instead of failing the schema.
+- Tests are plain `.mjs` files run against the built `dist/`, the code that ships.
 
-- Lengths count Unicode code points (`[...s].length`), not UTF-16 units (`s.length`).
-- Schema `\d` is ASCII-only in both; Python needs a rewrite, Node does not. Schema `\s`
-  (hashtags) differs slightly between the engines for rare characters; accept it.
-- `5.0` is an integer and equals `1`-style constants; `true` is not `1`.
-- JSON: reject a BOM, `NaN` and `Infinity` (Node's `JSON.parse` already does).
-- Output: `JSON.stringify(v, null, 2) + "\n"`; whole floats in `duration_seconds` and
-  `start_seconds` written as integers; `metadata.json` keys in SPEC section 2 order, then
-  `x-` keys; `ready.json` files sorted by path.
+### Parity between the libraries
+
+`test/parity.test.mjs` sends 63 metadata cases and a list of numbers to `test/parity.py`
+and requires identical issue codes and paths, canonical `metadata.json`, final description,
+`youtube.txt` and number formatting. Both libraries also reproduce the examples' `ready.json`
+and `youtube.txt` byte for byte. Traps already handled, to keep in mind when changing code:
+
+- Lengths count Unicode code points (`[...s]`), not UTF-16 units (`s.length`).
+- Schema patterns follow ECMA-262: Python rewrites `\d` to `[0-9]` and `\s` to the
+  ECMA-262 whitespace set (Python's `\s` adds `\x1c`-`\x1f`, lacks `\ufeff`).
+- `5.0` is an integer and equals `1`; `true` is not `1`; `1e400` (infinity) is not a
+  number.
+- JSON input: invalid UTF-8, a BOM, `NaN` and `Infinity` are `invalid_json`.
+- JSON output: Python has its own serializer that writes exactly what
+  `JSON.stringify(v, null, 2) + "\n"` writes, including number layout (`1e-7`, not
+  `1e-07`) and escaped lone surrogates. `metadata.json` is always canonical: keys in SPEC
+  section 2 order, then `x-` keys. `ready.json` files are sorted by path.
 
 ## Context worth knowing
 
