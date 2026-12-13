@@ -53,6 +53,15 @@
 
 ## Later (not v1)
 
+Marketing layer: see `docs/MARKETING.md`. Decide first:
+
+- [ ] Seal point: the marketing step seals (A), or it reopens and reseals (B).
+- [ ] Approval by a person, automatic per app, or both.
+- [ ] LLM provider and where its key lives.
+- [ ] Which feature goes first.
+
+Then:
+
 - [ ] LLM-assisted metadata and SEO module (title/description/tags suggestions within the
   limits; never overwrite without the producer's choice).
 - [ ] Thumbnail tools (frame scoring like Farbound's, text overlay, size checks).
