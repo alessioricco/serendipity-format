@@ -65,11 +65,15 @@ Adoption:
   `made_for_kids` and `contains_synthetic_media` as written. Legacy folders still work,
   with a deprecation warning. Captions are not uploaded yet: they wait for the YouTube API
   audit.
+- procedural-ambient-audio-engine delivers v1 folders (merged to its `main`, pinned to
+  `v1.0.0`). The CLI writes `metadata.json` and `youtube.txt` with the Node library, with
+  chapters and `made_for_kids` / `contains_synthetic_media` both false from its publishing
+  settings. The render server never seals; `rec.sh` seals each folder on the Mac after
+  copying it, and leaves a folder that fails unsealed.
 
 ## Not done yet
 
-See `TODO.md`: migrate the three producers (procedural-ambient-audio-engine, then
-AIVideoStudio, then Farbound), one pull request each in their own repositories, each
+See `TODO.md`: migrate the two remaining producers (AIVideoStudio, then Farbound), one pull request each in their own repositories, each
 pinning `v1.0.0`.
 
 ## Error codes used by the examples

@@ -48,7 +48,8 @@
   (its PR #9, pinned to `v1.0.0`).
 - [ ] AIVideoStudio: `metadata.json`, separate vertical folder, captions, thumbnail, seal.
 - [ ] Farbound: packaging, `metadata.json`, `source/setup.json`, `video.mp4`, seal.
-- [ ] procedural-ambient-audio-engine: Node package, structured chapters, `source/`, seal.
+- [x] procedural-ambient-audio-engine: Node package, structured chapters, `source/`, seal
+  (merged to its `main`, pinned to `v1.0.0`).
 
 ## Later (not v1)
 
