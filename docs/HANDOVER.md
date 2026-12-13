@@ -61,6 +61,10 @@ queue file.
   ESM, Node 18+, zero runtime dependencies, built with TypeScript 5.9 by `prepare`. 131
   `node:test` tests against `dist/`, including a parity test that runs both libraries on
   63 edge cases. See "Node package" below.
+- Node package merged to `main` (PR #3).
+- License: Apache-2.0, chosen by the owner.
+- CI (branch `ci/github-actions`): GitHub Actions on every pull request and on `main`. See
+  "CI" below.
 
 ## Not done yet
 
@@ -139,6 +143,17 @@ and `youtube.txt` byte for byte. Traps already handled, to keep in mind when cha
   `JSON.stringify(v, null, 2) + "\n"` writes, including number layout (`1e-7`, not
   `1e-07`) and escaped lone surrogates. `metadata.json` is always canonical: keys in SPEC
   section 2 order, then `x-` keys. `ready.json` files are sorted by path.
+
+## CI
+
+`.github/workflows/ci.yml`, three jobs, actions pinned by commit SHA (update the SHA and the
+version comment together):
+
+- Schemas and examples: `make_examples.py` must leave `examples/` unchanged (so the
+  generator and the committed folders cannot drift), then `check_schema.py`.
+- Python 3.11 and latest `3.x`: installs `./python` and tests the installed copy.
+- Node 18, 22 and current: `npm ci` (which builds through `prepare`), then `npm test` with
+  `REQUIRE_PARITY=1`, so a missing Python fails the parity test instead of skipping it.
 
 ## Context worth knowing
 

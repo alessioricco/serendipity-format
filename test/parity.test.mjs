@@ -1,6 +1,6 @@
 // The Python and Node libraries give the same issue codes and write the same bytes for the
 // same metadata, including edge cases the examples do not cover. Needs python3 (3.11+);
-// skipped without it.
+// skipped without it, unless REQUIRE_PARITY is set (CI sets it), then it fails.
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -99,9 +99,10 @@ function runPython() {
 }
 
 const python = runPython();
-const skip = python.error ? `${PYTHON} not available` : false;
+const skip = python.error && !process.env.REQUIRE_PARITY ? `${PYTHON} not available` : false;
 
 test("Python and Node agree", { skip }, async (t) => {
+  assert.equal(python.error, undefined, `cannot run ${PYTHON}: ${python.error?.message}`);
   assert.equal(python.status, 0, python.stderr);
   const results = JSON.parse(python.stdout);
 

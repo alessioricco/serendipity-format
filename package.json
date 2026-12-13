@@ -2,6 +2,11 @@
   "name": "serendipity-format",
   "version": "1.0.0-dev.0",
   "description": "Read, write and validate serendipity-format video upload folders",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alessioricco/serendipity-format.git"
+  },
   "type": "module",
   "engines": {
     "node": ">=18"
