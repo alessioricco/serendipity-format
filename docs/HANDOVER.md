@@ -70,11 +70,17 @@ Adoption:
   chapters and `made_for_kids` / `contains_synthetic_media` both false from its publishing
   settings. The render server never seals; `rec.sh` seals each folder on the Mac after
   copying it, and leaves a folder that fails unsealed.
+- Farbound delivers v1 folders (merged to its `main`). The library is vendored in
+  `tools/vendor/serendipity_format` (copied from `v1.0.0`, with an update script), so the
+  scripts stay stdlib-only; they check for Python 3.11+. `tools/youtube/settings.json`
+  holds `made_for_kids` and `contains_synthetic_media` (both false) and category `alien`.
+  Takes, nightly videos and Shorts are sealed once their texts are complete; otherwise
+  they stay unsealed with `source/NOTE.txt`. The 11 older folders were converted.
 
 ## Not done yet
 
-See `TODO.md`: migrate the two remaining producers (AIVideoStudio, then Farbound), one pull request each in their own repositories, each
-pinning `v1.0.0`.
+AIVideoStudio is merged in its repository (pinned to `v1.0.0`) and waits for the owner's
+check of a real export before it is ticked in `TODO.md`.
 
 ## Error codes used by the examples
 
