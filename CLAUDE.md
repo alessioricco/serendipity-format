@@ -13,7 +13,7 @@ for YouTube upload, plus the libraries that read and write them. One folder = on
 Users of this project:
 
 - Producers: AIVideoStudio (Python 3.12, uv), Farbound (Bash + stdlib-only Python 3
-  scripts, no packaging yet), procedural-ambient-audio-engine (TypeScript, ESM, Node 22).
+  scripts, with a vendored copy of the Python package), procedural-ambient-audio-engine (TypeScript, ESM, Node 22).
 - Consumer: myvideo-uploader (Python 3.11+, typer, pydantic), the uploader CLI.
 
 Each of them is a separate git repository next to this one and installs this project from

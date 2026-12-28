@@ -81,11 +81,15 @@ Adoption:
   holds `made_for_kids` and `contains_synthetic_media` (both false) and category `alien`.
   Takes, nightly videos and Shorts are sealed once their texts are complete; otherwise
   they stay unsealed with `source/NOTE.txt`. The 11 older folders were converted.
+- AIVideoStudio delivers v1 folders (its PR #1, pinned to `v1.0.0`): a `video` folder
+  with a thumbnail frame and `captions/<lang>.vtt`, and a separate `short` folder. They are
+  sealed on the Mac by `pull_videos.sh` after the copy is verified. Its first export (a
+  video and its Short, 2026-12-21) passed the check.
 
 ## Not done yet
 
-AIVideoStudio is merged in its repository (pinned to `v1.0.0`) and waits for the owner's
-check of a real export before it is ticked in `TODO.md`.
+Adoption is complete: all four apps use format v1. Next is the marketing layer
+(`MARKETING.md`); its open decisions are in `TODO.md` under "Later".
 
 ## Error codes used by the examples
 
@@ -185,5 +189,3 @@ or pull requests stay blocked waiting for a check that never runs.
   migrate producers before the library is solid.
 - Producers render on a GPU server and copy to the Mac with rsync or `ssh tail` + `.part`
   files; sealing belongs at the end of that copy, on the Mac.
-- AIVideoStudio's chapters already follow YouTube's rules; the ambient engine writes chapter
-  lines in its description and must switch to structured chapters.
