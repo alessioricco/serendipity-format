@@ -75,4 +75,22 @@ npm install && npm test                # builds dist/, runs Node tests and the p
   unless the owner asks.
 - Keep docs in plain, short sentences. Update `docs/HANDOVER.md` and `TODO.md` when a
   milestone lands.
-- Release: tag `vMAJOR.MINOR.PATCH` on `main`; producers pin tags.
+- Release: tag `vMAJOR.MINOR.PATCH` on `main`; producers pin tags. See "Releases".
+
+## Releases
+
+The apps pin a tag, so a release changes nothing for them until they move the pin. Tell
+them only when they need to.
+
+1. Every `CHANGELOG.md` entry ends with an "Action for the apps" line: which apps must
+   update and why, or "none".
+   - Documents only: no release.
+   - Patch (`1.0.x`), a library bug fix: every app that uses the affected library.
+   - Minor (`1.x.0`), a new optional field or function: the apps that will use it, and the
+     uploader whenever it must read something new.
+   - New `format_version`: every app, with the migration note.
+2. Tag the release on `main` and publish the GitHub release.
+3. Open one update task for each app named in that line, in that app's own task list:
+   the new tag, why, and what to check. The uploader goes first when the change touches
+   what it reads. Farbound vendors the library: its task is to run its update script, not
+   to move a pin.
