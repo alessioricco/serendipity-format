@@ -46,6 +46,8 @@ queue file.
 - A sealed folder may be changed afterwards if it is checked and sealed again (SPEC 5.1;
   owner, 2026-12-28). Producers keep sealing as their last step, and the uploader keeps
   refusing a changed folder that was not sealed again.
+- A release that the apps must take up opens one update task for each affected app
+  (owner, 2026-12-28). The changelog says which apps; see "Releases" in `CLAUDE.md`.
 
 ## Done
 
