@@ -56,7 +56,7 @@
 
 Marketing layer: see `docs/MARKETING.md`. Decide first:
 
-- [ ] Seal point: the marketing step seals (A), or it reopens and reseals (B).
+- [x] Seal point: reopen and seal again (B, SPEC 5.1).
 - [ ] Approval by a person, automatic per app, or both.
 - [ ] LLM provider and where its key lives.
 - [ ] Which feature goes first.

@@ -43,6 +43,9 @@ queue file.
 - Captions have no kind in v1: each file is uploaded as a normal track for its language.
 - `youtube.txt` differing from `metadata.json` is a warning (`youtube_txt_mismatch`), never
   an error: consumers don't read it.
+- A sealed folder may be changed afterwards if it is checked and sealed again (SPEC 5.1;
+  owner, 2026-12-28). Producers keep sealing as their last step, and the uploader keeps
+  refusing a changed folder that was not sealed again.
 
 ## Done
 
