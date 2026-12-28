@@ -144,6 +144,24 @@ hidden files and anything under `source/`, with its size and SHA-256:
   files (outside `source/`) are present. It SHOULD check the SHA-256 before uploading.
 - Changing any listed file after sealing makes the folder invalid until it is sealed again.
 
+### 5.1 Changing a sealed folder
+
+A sealed folder may be changed afterwards (a new thumbnail, a corrected title), as long as
+it is checked and sealed again:
+
+1. Remove `ready.json` first, so that the folder counts as unfinished while it changes.
+2. Make the change. The folder must still follow every rule of this document: for example,
+   a replaced thumbnail replaces the old file, and a `video` keeps exactly one thumbnail.
+   If `metadata.json` changes, write it with the libraries, so that `youtube.txt` matches.
+3. Validate the folder. Every error other than `not_ready` must be gone.
+4. Seal it again. `sealed_at` becomes the time of the new seal.
+
+A changed folder that is not sealed again is invalid, and consumers MUST NOT upload it. The
+libraries' `seal` refuses a folder with errors and replaces an existing `ready.json`.
+
+Sealing again does not change a video that is already online. How a consumer treats a
+folder that it has already uploaded and that was sealed again is the consumer's choice.
+
 ## 6. Versioning
 
 - `format_version` changes only for incompatible changes. A consumer MUST reject a folder with

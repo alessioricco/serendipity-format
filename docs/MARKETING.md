@@ -63,15 +63,18 @@ producer app's settings.
 
 ## Seal point
 
-Today the producers seal as their last step (the ambient engine seals in `rec.sh` right
-after copying). The marketing step must run before that. Two options:
+Decided (owner, 2026-12-28): **B**. Producers keep sealing as their last step. The
+marketing tool reopens a sealed folder, changes it, and seals it again, following SPEC 5.1.
+
+The two options that were weighed:
 
 - **A. The marketing step seals.** Producers get a setting to deliver unsealed, and the
   marketing tool seals after it runs. Clean, but each producer changes.
 - **B. Reopen and reseal.** The tool removes `ready.json`, edits, validates and seals
-  again. No producer change. Safe only before upload: the uploader identifies a folder by
-  the hash of `ready.json`, so a folder edited after upload looks new and would be
-  uploaded again. The tool should refuse to reopen a folder the uploader has recorded.
+  again. No producer change. A change made after upload does not reach the video that is
+  already online. The uploader recognises an uploaded folder by its path as well as by the
+  hash of `ready.json`, so a folder sealed again in place is not uploaded twice; a folder
+  that is moved or renamed would be.
 
 ## Features, in a likely order
 
@@ -91,7 +94,6 @@ configuration, never in folders and never in a repository.
 
 ## Open decisions
 
-- Seal point: A or B.
 - Approval by a person, automatic per app, or both.
 - Which LLM provider, and where its key lives.
 - Which feature goes first.

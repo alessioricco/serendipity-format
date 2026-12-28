@@ -4,6 +4,13 @@ Library versions follow [Semantic Versioning](https://semver.org/); tags are
 `vMAJOR.MINOR.PATCH`. `format_version` changes only for incompatible format changes
 (`docs/SPEC.md` section 6).
 
+## Unreleased
+
+### Format
+
+- SPEC 5.1: a sealed folder may be changed afterwards, if it is checked and sealed again.
+  No change to the schemas, the libraries or `format_version`.
+
 ## 1.0.0 - 2026-12-13
 
 First release. Format: `format_version: 1`.
