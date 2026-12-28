@@ -46,7 +46,8 @@
 
 - [x] myvideo-uploader: read sealed v1 folders; keep legacy folders with a warning
   (its PR #9, pinned to `v1.0.0`).
-- [ ] AIVideoStudio: `metadata.json`, separate vertical folder, captions, thumbnail, seal.
+- [x] AIVideoStudio: `metadata.json`, separate vertical folder, captions, thumbnail, seal
+  (its PR #1, pinned to `v1.0.0`).
 - [x] Farbound: library vendored (not packaged), `metadata.json`, `source/setup.json`,
   `video.mp4`, seal (merged to its `main`, `v1.0.0`).
 - [x] procedural-ambient-audio-engine: Node package, structured chapters, `source/`, seal
