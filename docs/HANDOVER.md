@@ -1,6 +1,6 @@
 # Handover
 
-State on 2026-12-13, after the v1.0.0 release.
+State on 2026-12-31: v1.0.0 is released and adopted; the marketing tool has its first feature.
 
 ## Why this exists
 
@@ -88,8 +88,10 @@ Adoption:
 
 ## Not done yet
 
-Adoption is complete: all four apps use format v1. Next is the marketing layer
-(`MARKETING.md`); its open decisions are in `TODO.md` under "Later".
+Adoption is complete: all four apps use format v1. The marketing layer (`MARKETING.md`)
+has its first feature; what is left is in `TODO.md` under "Later". The tool works with a
+real AI server on example folders; it has not been tried on a real video folder yet. The
+model can still add a small claim of its own, so the text must be read before sealing.
 
 ## Error codes used by the examples
 
@@ -164,6 +166,17 @@ and `youtube.txt` byte for byte. Traps already handled, to keep in mind when cha
   `1e-07`) and escaped lone surrogates. `metadata.json` is always canonical: keys in SPEC
   section 2 order, then `x-` keys. `ready.json` files are sorted by path.
 
+## Marketing tool
+
+`marketing/` is its own Python package, `serendipity-marketing`, with its own version. The
+libraries never import it. Choices to keep in mind when changing it:
+
+- The AI is asked before the folder is touched, so a failure leaves a sealed folder sealed.
+- A folder with errors is refused: sealing it again would hide damage that was there before.
+- Links, hashtags and numbers are compared with the original. Other facts are left to the person who
+  reads the text before sealing.
+- Redirects are refused, because `urllib` would send the API key to the new address.
+
 ## CI
 
 `.github/workflows/ci.yml`, three jobs, actions pinned by commit SHA (update the SHA and the
@@ -171,7 +184,8 @@ version comment together):
 
 - Schemas and examples: `make_examples.py` must leave `examples/` unchanged (so the
   generator and the committed folders cannot drift), then `check_schema.py`.
-- Python 3.11 and latest `3.x`: installs `./python` and tests the installed copy.
+- Python 3.11 and latest `3.x`: installs `./python`, then `./marketing`, and tests the
+  installed copies.
 - Node 18, 22 and current: `npm ci` (which builds through `prepare`), then `npm test` with
   `REQUIRE_PARITY=1`, so a missing Python fails the parity test instead of skipping it.
 

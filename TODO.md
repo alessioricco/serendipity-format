@@ -58,13 +58,20 @@
 Marketing layer: see `docs/MARKETING.md`. Decide first:
 
 - [x] Seal point: reopen and seal again (B, SPEC 5.1).
-- [ ] Approval by a person, automatic per app, or both.
-- [ ] LLM provider and where its key lives.
-- [ ] Which feature goes first.
+- [x] Where it lives: `marketing/` in this repository, its own package (2026-12-31).
+- [x] LLM provider: any OpenAI-style chat server, set in a local `.env`.
+- [x] Which feature goes first: the description.
+- [ ] Approval: for the description a person reads it and seals. Automatic mode per app is
+  still open.
 
 Then:
 
-- [ ] LLM-assisted metadata and SEO module (title/description/tags suggestions within the
-  limits; never overwrite without the producer's choice).
+- [x] Description improved with an AI model (`marketing/`, `improve` and `restore`).
+- [x] Try it with a real AI server, on example folders.
+- [ ] Try it on a real video folder.
+- [ ] Title and tag suggestions within the limits; never overwrite without the producer's
+  choice.
+- [ ] `channel.md`: choose the YouTube channel and playlist for a folder tree. Spec first,
+  then library functions to read, resolve and write it.
 - [ ] Thumbnail tools (frame scoring like Farbound's, text overlay, size checks).
 - [ ] Queue file: which sealed folders to upload, when, to which channel.

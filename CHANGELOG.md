@@ -11,6 +11,12 @@ Library versions follow [Semantic Versioning](https://semver.org/); tags are
 - SPEC 5.1: a sealed folder may be changed afterwards, if it is checked and sealed again.
   No change to the schemas, the libraries or `format_version`.
 
+### Marketing tool
+
+- New separate package in `marketing/`: `serendipity-marketing improve FOLDER` rewrites the
+  description with an AI model, `restore` puts the original back. The libraries are
+  unchanged.
+
 Action for the apps: none.
 
 ## 1.0.0 - 2026-12-13

@@ -1,7 +1,7 @@
 # Marketing layer: design note
 
-Status: proposal. Nothing here is built yet. The open decisions are listed at the end and
-in `TODO.md`.
+Status: the first feature, improving the description, is built in `marketing/` (see its
+README). The rest is a proposal. The open decisions are listed at the end and in `TODO.md`.
 
 ## Goal
 
@@ -10,19 +10,19 @@ each app building its own tools.
 
 ## Where it lives
 
-A separate tool in its own repository (working name `serendipity-marketing`), run as its
-own step between the producer and the seal:
+A separate package, `serendipity-marketing`, in the `marketing/` folder of this repository
+(owner, 2026-12-31), run as its own step between the producer and the seal:
 
 ```
 producer ──► folder (unsealed) ──► marketing tool ──► seal ──► uploader
              video, metadata.json   SEO text, thumbnail     ready.json
 ```
 
-Not in this library:
+Not in the format library:
 
-- It needs dependencies (an LLM client, an image library, fonts). This library has none,
+- It will need dependencies (an image library, fonts). The library has none,
   and must stay that way (Farbound runs stdlib-only Python).
-- It talks to outside services. This library never does.
+- It talks to outside services. The library never does.
 - It will change often. The format should almost never change.
 
 Not in the uploader:
@@ -40,7 +40,8 @@ consumer, so it may read and write `source/`.
 1. Read `metadata.json` with the format library. Refuse a folder that is sealed, unless
    asked to reopen it (see "Seal point").
 2. Write suggestions to `source/marketing/`, for example `suggestions.json` with title
-   options, a description hook and ranked tags. Nothing else changes yet.
+   options and ranked tags. Nothing else changes yet. (`improve` is simpler: it changes the
+   description directly, keeps the original there, and has `--dry-run` and `restore`.)
 3. Apply the chosen suggestions: write `metadata.json` and `youtube.txt` with the format
    library (`write_metadata` / `writeMetadata`). The library's checks still apply: title
    1–100, total tags 500, chapters valid.
@@ -78,8 +79,8 @@ The two options that were weighed:
 
 ## Features, in a likely order
 
-1. SEO text: title options, a description hook for the first two lines, tags ranked to
-   fit 500 characters.
+1. SEO text: the description (built), then title options and tags ranked to fit 500
+   characters.
 2. Thumbnail text overlay, with per-brand fonts and colours, and size checks.
 3. Frame scoring for the base frame (like Farbound's).
 4. Translated titles and descriptions. This needs a new optional field in
@@ -88,13 +89,12 @@ The two options that were weighed:
 
 ## Language and packaging
 
-Python 3.11+, installed from git and pinned to a tag like the format library. The
-uploader's existing LLM code is the starting point. API keys stay in the tool's local
+Python 3.11+, installed from git and pinned to a tag like the format library. The AI server
+is any one with the OpenAI-style chat interface, self-hosted ones included. API keys stay in the tool's local
 configuration, never in folders and never in a repository.
 
 ## Open decisions
 
-- Approval by a person, automatic per app, or both.
-- Which LLM provider, and where its key lives.
-- Which feature goes first.
+- Automatic mode per app. Today a person reads the text and seals the folder.
+- Which feature comes after the description.
 - One tool for every brand, or brand settings per app.

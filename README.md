@@ -48,6 +48,11 @@ The API matches the Python package (`validate`, `verify`, `seal`, `writeMetadata
 
 See [`python/README.md`](python/README.md).
 
+## Marketing tool
+
+`marketing/` holds a separate Python package that improves a folder's description with an
+AI model. The libraries don't depend on it. See [`marketing/README.md`](marketing/README.md).
+
 ## License
 
 Apache-2.0, see [`LICENSE`](LICENSE).
@@ -57,4 +62,5 @@ Apache-2.0, see [`LICENSE`](LICENSE).
 ```bash
 npm install && npm test                                   # Node, plus the Python parity test
 (cd python && PYTHONPATH=src python3 -m unittest discover -s tests)
+PYTHONPATH=python/src:marketing/src python3 -m unittest discover -s marketing/tests
 ```
