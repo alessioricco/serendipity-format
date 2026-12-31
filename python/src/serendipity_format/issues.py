@@ -24,6 +24,8 @@ MISSING_FILE = "missing_file"
 UNEXPECTED_FILE = "unexpected_file"
 UNLISTED_FILE = "unlisted_file"
 CHECKSUM_MISMATCH = "checksum_mismatch"
+# Not about a content folder: a channel.md in a folder above it (SPEC section 7).
+INVALID_CHANNEL_FILE = "invalid_channel_file"
 
 # Warnings: the folder stays valid.
 YOUTUBE_TXT_MISMATCH = "youtube_txt_mismatch"

@@ -6,6 +6,10 @@
  */
 
 export {
+  type ChannelFile, type ChannelTarget,
+  readChannelFile, resolveChannel, writeChannelFile,
+} from "./channel.js";
+export {
   type CheckOptions, type Ready, type ReadyFile,
   sealableFiles, seal, validate, verify, writeMetadata,
 } from "./folder.js";

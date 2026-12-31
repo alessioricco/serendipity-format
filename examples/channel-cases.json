@@ -1,0 +1,509 @@
+[
+  {
+    "name": "no file",
+    "files": {},
+    "folder": "cat/video",
+    "expected": {
+      "channel": null,
+      "playlist_id": null,
+      "channel_file": null,
+      "playlist_file": null
+    }
+  },
+  {
+    "name": "one file covers every subfolder",
+    "files": {
+      "channel.md": "channel: @ChannelA\nplaylist: PLexample-aaaaaaa\n"
+    },
+    "folder": "cat/video",
+    "expected": {
+      "channel": "@ChannelA",
+      "playlist_id": "PLexample-aaaaaaa",
+      "channel_file": "channel.md",
+      "playlist_file": "channel.md"
+    }
+  },
+  {
+    "name": "a file covers its own folder",
+    "files": {
+      "cat/channel.md": "channel: @ChannelA\n"
+    },
+    "folder": "cat",
+    "expected": {
+      "channel": "@ChannelA",
+      "playlist_id": null,
+      "channel_file": "cat/channel.md",
+      "playlist_file": null
+    }
+  },
+  {
+    "name": "a file does not cover its siblings",
+    "files": {
+      "other/channel.md": "channel: @ChannelA\n"
+    },
+    "folder": "cat/video",
+    "expected": {
+      "channel": null,
+      "playlist_id": null,
+      "channel_file": null,
+      "playlist_file": null
+    }
+  },
+  {
+    "name": "a deeper playlist keeps the channel",
+    "files": {
+      "channel.md": "channel: @ChannelA\nplaylist: PLexample-aaaaaaa\n",
+      "cat/channel.md": "playlist: PLexample-bbbbbbb\n"
+    },
+    "folder": "cat/video",
+    "expected": {
+      "channel": "@ChannelA",
+      "playlist_id": "PLexample-bbbbbbb",
+      "channel_file": "channel.md",
+      "playlist_file": "cat/channel.md"
+    }
+  },
+  {
+    "name": "another channel drops the playlist from above",
+    "files": {
+      "channel.md": "channel: @ChannelA\nplaylist: PLexample-aaaaaaa\n",
+      "cat/channel.md": "channel: @ChannelB\n"
+    },
+    "folder": "cat/video",
+    "expected": {
+      "channel": "@ChannelB",
+      "playlist_id": null,
+      "channel_file": "cat/channel.md",
+      "playlist_file": null
+    }
+  },
+  {
+    "name": "another channel with its own playlist",
+    "files": {
+      "channel.md": "channel: @ChannelA\nplaylist: PLexample-aaaaaaa\n",
+      "cat/channel.md": "playlist: PLexample-bbbbbbb\nchannel: @ChannelB\n"
+    },
+    "folder": "cat/video",
+    "expected": {
+      "channel": "@ChannelB",
+      "playlist_id": "PLexample-bbbbbbb",
+      "channel_file": "cat/channel.md",
+      "playlist_file": "cat/channel.md"
+    }
+  },
+  {
+    "name": "the same channel in other letters keeps the playlist",
+    "files": {
+      "channel.md": "channel: @ChannelA\nplaylist: PLexample-aaaaaaa\n",
+      "cat/channel.md": "channel: @channela\n"
+    },
+    "folder": "cat/video",
+    "expected": {
+      "channel": "@channela",
+      "playlist_id": "PLexample-aaaaaaa",
+      "channel_file": "cat/channel.md",
+      "playlist_file": "channel.md"
+    }
+  },
+  {
+    "name": "a channel under a file with only a playlist drops it",
+    "files": {
+      "channel.md": "playlist: PLexample-aaaaaaa\n",
+      "cat/channel.md": "channel: @ChannelB\n"
+    },
+    "folder": "cat/video",
+    "expected": {
+      "channel": "@ChannelB",
+      "playlist_id": null,
+      "channel_file": "cat/channel.md",
+      "playlist_file": null
+    }
+  },
+  {
+    "name": "a playlist without a channel",
+    "files": {
+      "cat/channel.md": "playlist: PLexample-aaaaaaa\n"
+    },
+    "folder": "cat/video",
+    "expected": {
+      "channel": null,
+      "playlist_id": "PLexample-aaaaaaa",
+      "channel_file": null,
+      "playlist_file": "cat/channel.md"
+    }
+  },
+  {
+    "name": "an empty file says nothing",
+    "files": {
+      "channel.md": ""
+    },
+    "folder": ".",
+    "expected": {
+      "channel": null,
+      "playlist_id": null,
+      "channel_file": null,
+      "playlist_file": null
+    }
+  },
+  {
+    "name": "spaces, blank lines and Windows line ends",
+    "files": {
+      "channel.md": "\r\n  channel :  @ChannelA \r\n\r\n\tplaylist:PLexample-aaaaaaa\r\n"
+    },
+    "folder": ".",
+    "expected": {
+      "channel": "@ChannelA",
+      "playlist_id": "PLexample-aaaaaaa",
+      "channel_file": "channel.md",
+      "playlist_file": "channel.md"
+    }
+  },
+  {
+    "name": "no final newline",
+    "files": {
+      "channel.md": "channel: @ChannelA"
+    },
+    "folder": ".",
+    "expected": {
+      "channel": "@ChannelA",
+      "playlist_id": null,
+      "channel_file": "channel.md",
+      "playlist_file": null
+    }
+  },
+  {
+    "name": "a handle in another script",
+    "files": {
+      "channel.md": "channel: @夜の街.a-b_c"
+    },
+    "folder": ".",
+    "expected": {
+      "channel": "@夜の街.a-b_c",
+      "playlist_id": null,
+      "channel_file": "channel.md",
+      "playlist_file": null
+    }
+  },
+  {
+    "name": "playlist link",
+    "files": {
+      "channel.md": "playlist: https://www.youtube.com/playlist?list=PLexample-aaaaaaa\n"
+    },
+    "folder": ".",
+    "expected": {
+      "channel": null,
+      "playlist_id": "PLexample-aaaaaaa",
+      "channel_file": null,
+      "playlist_file": "channel.md"
+    }
+  },
+  {
+    "name": "link with more after the ID",
+    "files": {
+      "channel.md": "playlist: https://youtube.com/playlist?list=PLexample-aaaaaaa&si=abc#x\n"
+    },
+    "folder": ".",
+    "expected": {
+      "channel": null,
+      "playlist_id": "PLexample-aaaaaaa",
+      "channel_file": null,
+      "playlist_file": "channel.md"
+    }
+  },
+  {
+    "name": "video link with a playlist",
+    "files": {
+      "channel.md": "playlist: https://m.youtube.com/watch?v=abc&list=PLexample-aaaaaaa&index=2\n"
+    },
+    "folder": ".",
+    "expected": {
+      "channel": null,
+      "playlist_id": "PLexample-aaaaaaa",
+      "channel_file": null,
+      "playlist_file": "channel.md"
+    }
+  },
+  {
+    "name": "short link with a playlist",
+    "files": {
+      "channel.md": "playlist: https://youtu.be/abc?list=PLexample-aaaaaaa\n"
+    },
+    "folder": ".",
+    "expected": {
+      "channel": null,
+      "playlist_id": "PLexample-aaaaaaa",
+      "channel_file": null,
+      "playlist_file": "channel.md"
+    }
+  },
+  {
+    "name": "an unknown key",
+    "files": {
+      "channel.md": "chanel: @ChannelA\n"
+    },
+    "folder": ".",
+    "problems": [
+      [
+        "channel.md",
+        "line 1: must be 'channel: @handle' or 'playlist: ID or link'"
+      ]
+    ]
+  },
+  {
+    "name": "a key in capitals",
+    "files": {
+      "channel.md": "Channel: @ChannelA\n"
+    },
+    "folder": ".",
+    "problems": [
+      [
+        "channel.md",
+        "line 1: must be 'channel: @handle' or 'playlist: ID or link'"
+      ]
+    ]
+  },
+  {
+    "name": "a heading or a comment",
+    "files": {
+      "channel.md": "# My channel\nchannel: @ChannelA\n"
+    },
+    "folder": ".",
+    "problems": [
+      [
+        "channel.md",
+        "line 1: must be 'channel: @handle' or 'playlist: ID or link'"
+      ]
+    ]
+  },
+  {
+    "name": "a line without a colon",
+    "files": {
+      "channel.md": "channel @ChannelA\n"
+    },
+    "folder": ".",
+    "problems": [
+      [
+        "channel.md",
+        "line 1: must be 'channel: @handle' or 'playlist: ID or link'"
+      ]
+    ]
+  },
+  {
+    "name": "a byte order mark",
+    "files": {
+      "channel.md": "﻿channel: @ChannelA\n"
+    },
+    "folder": ".",
+    "problems": [
+      [
+        "channel.md",
+        "line 1: must be 'channel: @handle' or 'playlist: ID or link'"
+      ]
+    ]
+  },
+  {
+    "name": "a handle without @",
+    "files": {
+      "channel.md": "channel: ChannelA\n"
+    },
+    "folder": ".",
+    "problems": [
+      [
+        "channel.md",
+        "line 1: the channel must be a handle such as @SomeHandle"
+      ]
+    ]
+  },
+  {
+    "name": "a channel link",
+    "files": {
+      "channel.md": "channel: https://www.youtube.com/@ChannelA\n"
+    },
+    "folder": ".",
+    "problems": [
+      [
+        "channel.md",
+        "line 1: the channel must be a handle such as @SomeHandle"
+      ]
+    ]
+  },
+  {
+    "name": "a handle with a space",
+    "files": {
+      "channel.md": "channel: @Channel A\n"
+    },
+    "folder": ".",
+    "problems": [
+      [
+        "channel.md",
+        "line 1: the channel must be a handle such as @SomeHandle"
+      ]
+    ]
+  },
+  {
+    "name": "a handle with an invisible character",
+    "files": {
+      "channel.md": "channel: @Channel​A\n"
+    },
+    "folder": ".",
+    "problems": [
+      [
+        "channel.md",
+        "line 1: the channel must be a handle such as @SomeHandle"
+      ]
+    ]
+  },
+  {
+    "name": "a handle that is too short",
+    "files": {
+      "channel.md": "channel: @ab\n"
+    },
+    "folder": ".",
+    "problems": [
+      [
+        "channel.md",
+        "line 1: the channel must be a handle such as @SomeHandle"
+      ]
+    ]
+  },
+  {
+    "name": "an empty channel",
+    "files": {
+      "channel.md": "channel:\n"
+    },
+    "folder": ".",
+    "problems": [
+      [
+        "channel.md",
+        "line 1: the channel must be a handle such as @SomeHandle"
+      ]
+    ]
+  },
+  {
+    "name": "an empty playlist",
+    "files": {
+      "channel.md": "playlist:\n"
+    },
+    "folder": ".",
+    "problems": [
+      [
+        "channel.md",
+        "line 1: not a YouTube playlist ID or link"
+      ]
+    ]
+  },
+  {
+    "name": "a link without a playlist",
+    "files": {
+      "channel.md": "playlist: https://www.youtube.com/watch?v=abcdefghijk\n"
+    },
+    "folder": ".",
+    "problems": [
+      [
+        "channel.md",
+        "line 1: not a YouTube playlist ID or link"
+      ]
+    ]
+  },
+  {
+    "name": "a link to another site",
+    "files": {
+      "channel.md": "playlist: https://example.com/playlist?list=PLexample-aaaaaaa\n"
+    },
+    "folder": ".",
+    "problems": [
+      [
+        "channel.md",
+        "line 1: not a YouTube playlist ID or link"
+      ]
+    ]
+  },
+  {
+    "name": "a link that only looks like YouTube",
+    "files": {
+      "channel.md": "playlist: https://www.youtube.com.example.com/playlist?list=PLexample-aaaaaaa\n"
+    },
+    "folder": ".",
+    "problems": [
+      [
+        "channel.md",
+        "line 1: not a YouTube playlist ID or link"
+      ]
+    ]
+  },
+  {
+    "name": "the same key twice",
+    "files": {
+      "channel.md": "channel: @ChannelA\nchannel: @ChannelA\n"
+    },
+    "folder": ".",
+    "problems": [
+      [
+        "channel.md",
+        "line 2: second channel line"
+      ]
+    ]
+  },
+  {
+    "name": "every bad line is reported",
+    "files": {
+      "channel.md": "channel: x\n\nplaylist: y\nz\n"
+    },
+    "folder": ".",
+    "problems": [
+      [
+        "channel.md",
+        "line 1: the channel must be a handle such as @SomeHandle"
+      ],
+      [
+        "channel.md",
+        "line 3: not a YouTube playlist ID or link"
+      ],
+      [
+        "channel.md",
+        "line 4: must be 'channel: @handle' or 'playlist: ID or link'"
+      ]
+    ]
+  },
+  {
+    "name": "a file name in capitals",
+    "files": {
+      "cat/Channel.md": "channel: @ChannelA\n"
+    },
+    "folder": "cat/video",
+    "problems": [
+      [
+        "cat/channel.md",
+        "Channel.md must be named channel.md, in lower case"
+      ]
+    ]
+  },
+  {
+    "name": "a bad file above a good one",
+    "files": {
+      "channel.md": "nonsense\n",
+      "cat/channel.md": "channel: @ChannelB\n"
+    },
+    "folder": "cat/video",
+    "problems": [
+      [
+        "channel.md",
+        "line 1: must be 'channel: @handle' or 'playlist: ID or link'"
+      ]
+    ]
+  },
+  {
+    "name": "a bad file below a good one",
+    "files": {
+      "channel.md": "channel: @ChannelA\n",
+      "cat/channel.md": "nonsense\n"
+    },
+    "folder": "cat/video",
+    "problems": [
+      [
+        "cat/channel.md",
+        "line 1: must be 'channel: @handle' or 'playlist: ID or link'"
+      ]
+    ]
+  }
+]
