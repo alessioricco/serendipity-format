@@ -6,9 +6,12 @@ Library versions follow [Semantic Versioning](https://semver.org/); tags are
 
 ## Unreleased
 
-### Marketing tool (0.2.0)
+### Marketing tool (0.3.0)
 
 - `suggest FOLDER` shows titles and tags from an AI model, `apply` uses the chosen ones.
+  A second request checks the titles and leaves out those that say more than the video does.
+- `thumbnails FOLDER` makes three thumbnails with different words, and
+  `apply --thumbnail N` uses one. It needs Pillow (the `thumbnails` extra).
 - `restore` puts back the title, description and tags; `--only` limits it to one of them.
 
 Action for the apps: none.

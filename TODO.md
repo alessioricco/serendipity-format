@@ -71,11 +71,15 @@ Then:
 - [x] Try it on a real video folder (2026-12-31).
 - [x] Title and tag suggestions within the limits (`suggest` and `apply`); nothing changes
   without a person's choice.
-- [ ] Try titles and tags on a real video folder.
-- [ ] Text on the thumbnail. First choose a look for each channel.
+- [x] Try titles on a real video folder. Two of five went too far, so a second AI request
+  now checks them (2026-12-31).
+- [x] Text on the thumbnail (`thumbnails`): three versions for YouTube's A/B test, in the
+  look the owner chose for the ambient videos.
+- [ ] Try the thumbnails on a real ambient video.
+- [ ] A look for the explainer videos, whose frames already have text.
 - [x] `channel.md`: choose the YouTube channel and playlist for a folder tree (SPEC 7), with
   functions to read, resolve and write it in both libraries.
 - [x] Release it as `v1.1.0`.
 - [ ] The uploader reads `channel.md` (in its own repository).
-- [ ] Thumbnail tools (frame scoring like Farbound's, text overlay, size checks).
+- [ ] Frame scoring like Farbound's, to choose the picture for the thumbnail.
 - [ ] Queue file: which sealed folders to upload, when, to which channel.

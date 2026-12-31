@@ -203,10 +203,32 @@ def ideas(titles=TITLES, tags=("space", "red sun")) -> str:
     return json.dumps({"titles": list(titles), "tags": list(tags)})
 
 
+class TitleChat(FakeChat):
+    """Writes titles from the answers, and reviews them: all pass but `rejects`."""
+
+    def __init__(self, *answers: str, rejects=(), review: str | None = None):
+        super().__init__(*answers)
+        self.rejects, self.review = rejects, review
+        self.reviews: list[list[dict]] = []
+
+    def __call__(self, messages):
+        if "fact checker" not in messages[0]["content"]:
+            return super().__call__(messages)
+        self.reviews.append(messages)
+        return self.review or approve(messages, self.rejects)
+
+
+def approve(messages, rejects=()) -> str:
+    titles = json.loads(messages[1]["content"])["titles"]
+    return json.dumps({"titles": [
+        {"number": t["number"], "ok": t["title"] not in rejects, "problem": "too strong" if t["title"] in rejects else ""}
+        for t in titles]})
+
+
 class TestTitlesAndTags(FolderCase):
     def test_suggest_changes_only_the_notes(self) -> None:
         before = self.snapshot()
-        fake = FakeChat(ideas())
+        fake = TitleChat(ideas())
         metadata, found = suggest(self.folder, fake)
         self.assertEqual((metadata.title, found.titles, found.tags),
                          (self.metadata()["title"], TITLES, ["space", "red sun"]))
@@ -219,7 +241,7 @@ class TestTitlesAndTags(FolderCase):
 
     def test_apply_then_seal_then_restore(self) -> None:
         before = self.metadata()
-        suggest(self.folder, FakeChat(ideas()))
+        suggest(self.folder, TitleChat(ideas()))
         self.assertTrue(apply(self.folder, title=2, tags=True).reopened)
         self.assertEqual(self.metadata(), before | {"title": TITLES[1], "tags": ["space", "red sun"]})
         self.assertEqual(self.codes(), ["not_ready"])
@@ -244,7 +266,7 @@ class TestTitlesAndTags(FolderCase):
     def test_apply_refuses(self) -> None:
         with self.assertRaisesRegex(ImproveError, "run suggest first"):
             apply(self.folder, title=1)
-        suggest(self.folder, FakeChat(ideas()))
+        suggest(self.folder, TitleChat(ideas()))
         for values, reason in (({"title": 0}, "choose 1 to 5"), ({"title": 6}, "choose 1 to 5"), ({}, "nothing chosen")):
             with self.subTest(values), self.assertRaisesRegex(ImproveError, reason):
                 apply(self.folder, **values)
@@ -258,7 +280,7 @@ class TestTitlesAndTags(FolderCase):
 
     def test_bad_titles_are_dropped_while_enough_are_left(self) -> None:
         bad = [self.metadata()["title"], TITLES[0].upper(), "x" * 101, "a <b>", "7 pulsars", "Space #sleep", 5, ""]
-        _, found = suggest(self.folder, FakeChat(ideas([*TITLES[:3], *bad])))
+        _, found = suggest(self.folder, TitleChat(ideas([*TITLES[:3], *bad])))
         self.assertEqual(found.titles, TITLES[:3])
 
     def test_unusable_answers_are_sent_back(self) -> None:
@@ -270,20 +292,39 @@ class TestTitlesAndTags(FolderCase):
         }
         for answer, reason in cases.items():
             with self.subTest(reason):
-                fake = FakeChat(answer, f"```json\n{ideas()}\n```")
+                fake = TitleChat(answer, f"```json\n{ideas()}\n```")
                 self.assertEqual(suggest(self.folder, fake)[1].titles, TITLES)
                 self.assertRegex(fake.asked[1][-1]["content"], reason)
 
+    def test_titles_that_go_too_far_are_left_out(self) -> None:
+        fake = TitleChat(ideas(), rejects=[TITLES[0], TITLES[3]])
+        self.assertEqual(suggest(self.folder, fake)[1].titles, [TITLES[1], TITLES[2], TITLES[4]])
+        material = json.loads(fake.reviews[0][1]["content"])
+        self.assertEqual(material["description"], self.original)
+        self.assertEqual(material["titles"][1], {"number": 2, "title": TITLES[1]})
+        # Too few left: the reasons go back to the writer.
+        fake = TitleChat(ideas(), ideas([f"{t}, again" for t in TITLES]), rejects=TITLES[:3])
+        self.assertEqual(suggest(self.folder, fake)[1].titles, [f"{t}, again" for t in TITLES])
+        self.assertIn(f"only 2 titles can be used; the title {TITLES[0]!r} goes too far: too strong",
+                      fake.asked[1][-1]["content"])
+
+    def test_an_incomplete_review_is_never_a_pass(self) -> None:
+        for review in ("fine", '{"titles": []}', '{"titles": [{"number": 1, "ok": true}]}',
+                       json.dumps({"titles": [{"number": n, "ok": "yes"} for n in range(1, 6)]})):
+            with self.subTest(review[:20]), self.assertRaisesRegex(ImproveError, "no usable answer"):
+                suggest(self.folder, TitleChat(ideas(), review=review))
+        self.assertFalse((self.notes / "suggestions.json").exists())
+
     def test_tags_are_cleaned_and_fit(self) -> None:
         raw = ["#space", "Space", "red, sun", "528 hz", "x" * 101, *(f"{c}" * 90 for c in "abcdef")]
-        _, found = suggest(self.folder, FakeChat(ideas(tags=raw)))
+        _, found = suggest(self.folder, TitleChat(ideas(tags=raw)))
         self.assertEqual(found.tags, ["space", "red sun", *(c * 90 for c in "abcde")])
 
     def test_a_second_run_starts_from_the_original(self) -> None:
         original = self.metadata()
-        suggest(self.folder, FakeChat(ideas()))
+        suggest(self.folder, TitleChat(ideas()))
         apply(self.folder, title=1, tags=True)
-        fake = FakeChat(ideas(["A new idea", *TITLES]))
+        fake = TitleChat(ideas(["A new idea", *TITLES]))
         _, found = suggest(self.folder, fake)
         sent = json.loads(fake.asked[0][1]["content"])
         self.assertEqual((sent["title"], sent["tags"]), (original["title"], original["tags"]))
@@ -323,6 +364,9 @@ class FakeServer(BaseHTTPRequestHandler):
         body = self.rfile.read(int(self.headers["Content-Length"]))
         self.server.seen.append((self.path, self.headers.get("Authorization"), json.loads(body)))
         status, answer = self.server.answer
+        messages = self.server.seen[-1][2]["messages"]
+        if messages and "fact checker" in messages[0]["content"]:
+            answer = {"choices": [{"message": {"content": approve(messages)}, "finish_reason": "stop"}]}
         self.send_response(status)
         if status == 302:
             self.send_header("Location", "/elsewhere")
