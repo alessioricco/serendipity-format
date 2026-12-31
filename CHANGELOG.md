@@ -6,7 +6,12 @@ Library versions follow [Semantic Versioning](https://semver.org/); tags are
 
 ## Unreleased
 
-Nothing yet.
+### Marketing tool (0.2.0)
+
+- `suggest FOLDER` shows titles and tags from an AI model, `apply` uses the chosen ones.
+- `restore` puts back the title, description and tags; `--only` limits it to one of them.
+
+Action for the apps: none.
 
 ## 1.1.0 - 2026-12-31
 

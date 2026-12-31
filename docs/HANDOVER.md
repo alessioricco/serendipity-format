@@ -1,6 +1,7 @@
 # Handover
 
-State on 2026-12-31: v1.1.0 is released (adds `channel.md`), the apps use v1.0.0; the marketing tool has its first feature.
+State on 2026-12-31: v1.1.0 is released (adds `channel.md`), the apps use v1.0.0; the
+marketing tool improves descriptions and suggests titles and tags.
 
 ## Why this exists
 
@@ -93,9 +94,10 @@ Adoption:
 ## Not done yet
 
 Adoption is complete: all four apps use format v1. The marketing layer (`MARKETING.md`)
-has its first feature; what is left is in `TODO.md` under "Later". The tool works with a
-real AI server, and the owner used it on a real video folder (2026-12-31). The model can
-still add a small claim of its own, so the text must be read before sealing.
+improves descriptions and suggests titles and tags; what is left is in `TODO.md` under
+"Later". The tool works with a real AI server, and the owner used `improve` on a real video
+folder (2026-12-31); titles and tags were tried on copies only. The model can still add a
+small claim of its own, so the text must be read before sealing.
 
 ## Error codes used by the examples
 
@@ -181,8 +183,12 @@ libraries never import it. Choices to keep in mind when changing it:
 
 - The AI is asked before the folder is touched, so a failure leaves a sealed folder sealed.
 - A folder with errors is refused: sealing it again would hide damage that was there before.
-- Links, hashtags and numbers are compared with the original. Other facts are left to the person who
-  reads the text before sealing.
+- Links, hashtags and numbers are compared with the original. Other facts are left to the
+  person who reads the text before sealing.
+- Suggestions are saved, so `apply` uses the exact text the person read. They carry the
+  folder's `created_at`, and are refused after a new export of the video.
+- Originals and our own last result are kept per field. That is how asking again starts from
+  the original, while a text edited by hand counts as a new original.
 - Redirects are refused, because `urllib` would send the API key to the new address.
 
 ## CI

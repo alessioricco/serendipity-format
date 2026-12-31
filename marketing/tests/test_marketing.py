@@ -14,16 +14,18 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from unittest import mock
 
-from serendipity_format import seal, validate, write_metadata, youtube_txt
+from serendipity_format import FormatError, seal, validate, write_metadata, youtube_txt
 from serendipity_marketing import (
     AIError,
     ImproveError,
     Settings,
     SettingsError,
+    apply,
     chat,
     improve,
     load_settings,
     restore,
+    suggest,
 )
 from serendipity_marketing.cli import main
 
@@ -117,7 +119,7 @@ class TestImprove(FolderCase):
         for bad, reason in cases.items():
             with self.subTest(reason):
                 fake = FakeChat(bad, GOOD)
-                self.assertEqual(improve(self.folder, fake, dry_run=True).after, GOOD)
+                self.assertEqual(improve(self.folder, fake, dry_run=True).after.description, GOOD)
                 self.assertIn(reason, fake.asked[1][-1]["content"])
 
     def test_a_lost_number_is_sent_back(self) -> None:
@@ -129,7 +131,7 @@ class TestImprove(FolderCase):
     def test_thinking_and_fences_are_removed(self) -> None:
         for answer in (f"<think>6 < 7\nhm</think>\n\n{GOOD}", f"```text\n{GOOD}\n```", f"\n{GOOD}  \n"):
             with self.subTest(answer[:8]):
-                self.assertEqual(improve(self.folder, FakeChat(answer), dry_run=True).after, GOOD)
+                self.assertEqual(improve(self.folder, FakeChat(answer), dry_run=True).after.description, GOOD)
 
     def test_failures_leave_the_folder_untouched(self) -> None:
         def broken(messages):
@@ -160,7 +162,7 @@ class TestImprove(FolderCase):
             self.set_description("Edited by hand.")
             return GOOD
 
-        with self.assertRaisesRegex(ImproveError, "changed while"):
+        with self.assertRaisesRegex(ImproveError, "changed in the meantime"):
             improve(self.folder, slow)
         self.assertEqual(self.metadata()["description"], "Edited by hand.")
 
@@ -192,6 +194,100 @@ class TestRestore(FolderCase):
         self.assertTrue(restore(self.folder).reopened)
         self.assertEqual(self.metadata(), before)
         self.assertFalse(restore(self.folder).changed)
+
+
+TITLES = [f"A pulsar over {what}" for what in ("red oases", "a giant planet", "Corundel", "long nights", "the sand")]
+
+
+def ideas(titles=TITLES, tags=("space", "red sun")) -> str:
+    return json.dumps({"titles": list(titles), "tags": list(tags)})
+
+
+class TestTitlesAndTags(FolderCase):
+    def test_suggest_changes_only_the_notes(self) -> None:
+        before = self.snapshot()
+        fake = FakeChat(ideas())
+        metadata, found = suggest(self.folder, fake)
+        self.assertEqual((metadata.title, found.titles, found.tags),
+                         (self.metadata()["title"], TITLES, ["space", "red sun"]))
+        after = self.snapshot()
+        self.assertEqual(after.keys() - before.keys(), {"source/marketing/suggestions.json"})
+        self.assertEqual({k: after[k] for k in before}, before)
+        self.assertEqual(self.codes(), [])  # still sealed
+        for chapter in self.metadata()["chapters"]:
+            self.assertNotIn(chapter["title"], fake.asked[0][1]["content"])
+
+    def test_apply_then_seal_then_restore(self) -> None:
+        before = self.metadata()
+        suggest(self.folder, FakeChat(ideas()))
+        self.assertTrue(apply(self.folder, title=2, tags=True).reopened)
+        self.assertEqual(self.metadata(), before | {"title": TITLES[1], "tags": ["space", "red sun"]})
+        self.assertEqual(self.codes(), ["not_ready"])
+        seal(self.folder)
+        self.assertEqual(self.codes(), [])
+        restore(self.folder, only="title")
+        self.assertEqual(self.metadata(), before | {"tags": ["space", "red sun"]})
+        improve(self.folder, FakeChat(GOOD))
+        restore(self.folder)  # everything
+        self.assertEqual(self.metadata(), before)
+
+    def test_own_title(self) -> None:
+        apply(self.folder, title="  My own title ")
+        self.assertEqual(self.metadata()["title"], "My own title")
+        self.assertFalse(apply(self.folder, title="My own title").changed)
+        before = self.snapshot()
+        for bad in ("", "a <b>", "x" * 101):
+            with self.subTest(bad[:5]), self.assertRaises(FormatError):
+                apply(self.folder, title=bad)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_apply_refuses(self) -> None:
+        with self.assertRaisesRegex(ImproveError, "run suggest first"):
+            apply(self.folder, title=1)
+        suggest(self.folder, FakeChat(ideas()))
+        for values, reason in (({"title": 0}, "choose 1 to 5"), ({"title": 6}, "choose 1 to 5"), ({}, "nothing chosen")):
+            with self.subTest(values), self.assertRaisesRegex(ImproveError, reason):
+                apply(self.folder, **values)
+        self.assertEqual(self.codes(), [])
+        write_metadata(self.folder, self.metadata() | {"created_at": "2027-01-01T00:00:00Z"})
+        with self.assertRaisesRegex(ImproveError, "older export"):
+            apply(self.folder, title=1)
+        (self.notes / "suggestions.json").write_text("{}")
+        with self.assertRaisesRegex(ImproveError, "damaged"):
+            apply(self.folder, tags=True)
+
+    def test_bad_titles_are_dropped_while_enough_are_left(self) -> None:
+        bad = [self.metadata()["title"], TITLES[0].upper(), "x" * 101, "a <b>", "7 pulsars", "Space #sleep", 5, ""]
+        _, found = suggest(self.folder, FakeChat(ideas([*TITLES[:3], *bad])))
+        self.assertEqual(found.titles, TITLES[:3])
+
+    def test_unusable_answers_are_sent_back(self) -> None:
+        cases = {
+            "Here are some titles.": "not a JSON object",
+            '{"titles": "one", "tags": []}': "must be lists",
+            ideas([*TITLES[:2], "7 pulsars"]): "only 2 titles can be used.*numbers are not in the material: 7",
+            ideas(tags=["<b>", 3]): "no tag can be used",
+        }
+        for answer, reason in cases.items():
+            with self.subTest(reason):
+                fake = FakeChat(answer, f"```json\n{ideas()}\n```")
+                self.assertEqual(suggest(self.folder, fake)[1].titles, TITLES)
+                self.assertRegex(fake.asked[1][-1]["content"], reason)
+
+    def test_tags_are_cleaned_and_fit(self) -> None:
+        raw = ["#space", "Space", "red, sun", "528 hz", "x" * 101, *(f"{c}" * 90 for c in "abcdef")]
+        _, found = suggest(self.folder, FakeChat(ideas(tags=raw)))
+        self.assertEqual(found.tags, ["space", "red sun", *(c * 90 for c in "abcde")])
+
+    def test_a_second_run_starts_from_the_original(self) -> None:
+        original = self.metadata()
+        suggest(self.folder, FakeChat(ideas()))
+        apply(self.folder, title=1, tags=True)
+        fake = FakeChat(ideas(["A new idea", *TITLES]))
+        _, found = suggest(self.folder, fake)
+        sent = json.loads(fake.asked[0][1]["content"])
+        self.assertEqual((sent["title"], sent["tags"]), (original["title"], original["tags"]))
+        self.assertNotIn(TITLES[0], found.titles)  # it is the current title
 
 
 class TestSettings(unittest.TestCase):
@@ -259,7 +355,7 @@ class TestServer(FolderCase):
         # An empty env file keeps a developer's own .env out of the test.
         empty = self.tmp / "empty.env"
         empty.touch()
-        if args[0] == "improve":
+        if args[0] in ("improve", "suggest"):
             args = (*args, "--env-file", str(empty))
         with mock.patch.dict(os.environ, env, clear=True), redirect_stdout(out), redirect_stderr(err):
             return main(list(args)), out.getvalue(), err.getvalue()
@@ -303,6 +399,25 @@ class TestServer(FolderCase):
         self.assertEqual(self.run_cli("restore", str(self.folder))[0], 0)
         self.assertEqual(self.metadata()["description"], self.original)
         self.assertEqual(self.run_cli("improve", str(self.folder))[0], 2)  # no settings
+
+    def test_command_line_titles(self) -> None:
+        env = {"SERENDIPITY_AI_URL": self.url}
+        self.server.answer = (200, answer(ideas()))
+        status, out, _ = self.run_cli("suggest", str(self.folder), **env)
+        self.assertEqual(status, 0)
+        self.assertIn(f"2. {TITLES[1]}  ({len(TITLES[1])} characters)", out)
+        self.assertIn("added: red sun\n  dropped: ambient, binaural, theta waves, sleep music\n", out)
+        status, out, _ = self.run_cli("apply", str(self.folder), "--title", "2", "--tags")
+        self.assertEqual((status, self.metadata()["title"]), (0, TITLES[1]))
+        self.assertIn("title changed", out)
+        self.assertIn("tags changed", out)
+        self.assertNotIn("description changed", out)
+        self.assertEqual(self.run_cli("apply", str(self.folder), "--title", "9")[0], 1)
+        self.assertEqual(self.run_cli("restore", str(self.folder), "--only", "tags")[0], 0)
+        self.assertEqual(self.metadata()["title"], TITLES[1])
+        with self.assertRaises(SystemExit) as caught:
+            self.run_cli("apply", str(self.folder))
+        self.assertEqual(caught.exception.code, 2)
 
 
 if __name__ == "__main__":
