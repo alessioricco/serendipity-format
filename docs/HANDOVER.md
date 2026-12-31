@@ -94,8 +94,8 @@ Adoption:
 
 Adoption is complete: all four apps use format v1. The marketing layer (`MARKETING.md`)
 has its first feature; what is left is in `TODO.md` under "Later". The tool works with a
-real AI server on example folders; it has not been tried on a real video folder yet. The
-model can still add a small claim of its own, so the text must be read before sealing.
+real AI server, and the owner used it on a real video folder (2026-12-31). The model can
+still add a small claim of its own, so the text must be read before sealing.
 
 ## Error codes used by the examples
 
