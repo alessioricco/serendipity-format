@@ -54,6 +54,22 @@ description = final_description(metadata)   # description plus chapter lines
 `verify(folder)` runs only the `ready.json` checks. Issue codes are listed in
 [`docs/HANDOVER.md`](../docs/HANDOVER.md).
 
+## Channel and playlist of a folder tree
+
+A `channel.md` above the video folders says where they go (SPEC section 7).
+
+```python
+from serendipity_format import resolve_channel, write_channel_file
+
+write_channel_file(root / "lounge", channel="@SomeHandle", playlist="PL... or a link")
+target = resolve_channel(folder, root)   # root: always the same folder, not the one you upload
+target.channel, target.playlist_id       # None: no file says, use your default
+target.channel_file                      # which file decided, for messages
+```
+
+Both raise `FormatError` (`invalid_channel_file`) on a bad line. `read_channel_file(folder)`
+reads one file.
+
 ## Command line
 
 ```bash

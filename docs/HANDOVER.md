@@ -1,6 +1,6 @@
 # Handover
 
-State on 2026-12-31: v1.0.0 is released and adopted; the marketing tool has its first feature.
+State on 2026-12-31: v1.1.0 is released (adds `channel.md`), the apps use v1.0.0; the marketing tool has its first feature.
 
 ## Why this exists
 
@@ -48,6 +48,10 @@ queue file.
   refusing a changed folder that was not sealed again.
 - A release that the apps must take up opens one update task for each affected app
   (owner, 2026-12-28). The changelog says which apps; see "Releases" in `CLAUDE.md`.
+
+- `channel.md` chooses the channel and playlist of a folder tree (SPEC 7; owner, 2026-12-31).
+  Line by line, except that naming another channel drops the inherited playlist. It is not
+  allowed inside a content folder: `playlist_id` already covers one video.
 
 ## Done
 
@@ -113,6 +117,10 @@ Both libraries must report these codes (one per failure kind):
 | `ready_schema` | `ready.json` fails the JSON Schema |
 | `description_too_long` | description over 5000 characters once chapter lines are added |
 | `invalid_folder_name` | folder name does not match the pattern in SPEC section 1 |
+
+`invalid_channel_file` (a bad `channel.md`, SPEC 7) is not about a content folder, so
+`validate` never reports it. Its cases are in `examples/channel-cases.json`, written by hand:
+both libraries must give exactly the listed result, or the listed paths and messages.
 
 Warnings (the folder stays valid) are named in `expected-warning.txt` of a valid example:
 

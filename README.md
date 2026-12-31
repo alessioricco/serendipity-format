@@ -10,7 +10,7 @@ It defines one folder layout and one `metadata.json` format, published as:
 - a dependency-free Python package (`python/`);
 - a dependency-free Node/TypeScript package (repository root).
 
-Status: v1.0.0 released; see `CHANGELOG.md`. Start with `docs/SPEC.md`; contributors and Claude Code
+Status: v1.1.0 released; see `CHANGELOG.md`. Start with `docs/SPEC.md`; contributors and Claude Code
 sessions start with `CLAUDE.md` and `docs/HANDOVER.md`.
 
 ## Node
@@ -41,7 +41,8 @@ if (errors(issues).length) { /* each issue has code, path, message */ }
 ```
 
 The API matches the Python package (`validate`, `verify`, `seal`, `writeMetadata`,
-`parseMetadata`, `finalDescription`, `youtubeTxt`), with the same issue codes. Command line:
+`parseMetadata`, `finalDescription`, `youtubeTxt`, and `readChannelFile`, `resolveChannel`,
+`writeChannelFile` for `channel.md`), with the same issue codes. Command line:
 `npx serendipity-format validate|seal PATH...`.
 
 ## Python

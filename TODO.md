@@ -71,7 +71,9 @@ Then:
 - [ ] Try it on a real video folder.
 - [ ] Title and tag suggestions within the limits; never overwrite without the producer's
   choice.
-- [ ] `channel.md`: choose the YouTube channel and playlist for a folder tree. Spec first,
-  then library functions to read, resolve and write it.
+- [x] `channel.md`: choose the YouTube channel and playlist for a folder tree (SPEC 7), with
+  functions to read, resolve and write it in both libraries.
+- [x] Release it as `v1.1.0`.
+- [ ] The uploader reads `channel.md` (in its own repository).
 - [ ] Thumbnail tools (frame scoring like Farbound's, text overlay, size checks).
 - [ ] Queue file: which sealed folders to upload, when, to which channel.

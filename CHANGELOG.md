@@ -6,10 +6,24 @@ Library versions follow [Semantic Versioning](https://semver.org/); tags are
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.1.0 - 2026-12-31
+
+Format: still `format_version: 1`.
+
 ### Format
 
 - SPEC 5.1: a sealed folder may be changed afterwards, if it is checked and sealed again.
   No change to the schemas, the libraries or `format_version`.
+- SPEC 7: an optional `channel.md` in a folder above the videos chooses the YouTube channel
+  and playlist of that folder tree. Content folders and `format_version` do not change.
+
+### Libraries
+
+- Python and Node: `read_channel_file` / `readChannelFile`, `resolve_channel` /
+  `resolveChannel`, `write_channel_file` / `writeChannelFile`, and the error code
+  `invalid_channel_file`.
 
 ### Marketing tool
 
@@ -17,7 +31,8 @@ Library versions follow [Semantic Versioning](https://semver.org/); tags are
   description with an AI model, `restore` puts the original back. The libraries are
   unchanged.
 
-Action for the apps: none.
+Action for the apps: myvideo-uploader, to read `channel.md`. The producers: none, unless they
+want to write the file.
 
 ## 1.0.0 - 2026-12-13
 

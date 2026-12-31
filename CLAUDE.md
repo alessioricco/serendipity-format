@@ -52,6 +52,7 @@ schema/metadata.schema.json  JSON Schema for metadata.json
 schema/ready.schema.json     JSON Schema for ready.json
 examples/valid/*             folders that must validate
 examples/invalid/*           folders that must fail with expected-error.txt
+examples/channel-cases.json  channel.md cases that both libraries must pass (SPEC 7)
 scripts/make_examples.py     regenerates examples/ (stdlib only)
 scripts/check_schema.py      checks the schemas against examples (needs jsonschema)
 python/                      Python package (bundles copies of schema/*.json)

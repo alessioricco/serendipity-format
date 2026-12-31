@@ -169,3 +169,48 @@ folder that it has already uploaded and that was sealed again is the consumer's 
 - Compatible additions (new optional fields) are released as new minor versions of the
   libraries and do not change `format_version`.
 - The libraries are tagged `vMAJOR.MINOR.PATCH`; producers pin a tag.
+
+## 7. channel.md: the channel and playlist of a folder tree
+
+Optional. A file named `channel.md` says which YouTube channel and playlist the videos of a
+folder tree go to. It is needed only where they differ from the consumer's defaults. It
+belongs in a folder that holds content folders, never inside a content folder: there it is an
+unexpected file (section 1).
+
+```
+channel: @SomeHandle
+playlist: PLxxxxxxxxxxxxxxxx
+```
+
+### 7.1 The file
+
+- UTF-8 text without a byte order mark. The name is exactly `channel.md`, in lower case.
+- Each line is `channel: <handle>` or `playlist: <ID or link>`. Both are optional, in any
+  order, each at most once. Blank lines, and spaces or tabs around a key or a value, are
+  ignored. Nothing else is allowed: no headings and no comments.
+- The channel is a handle: `@` and 3 to 30 characters, without spaces, invisible characters
+  or ASCII punctuation other than `.`, `_` and `-`.
+- The playlist is an ID (10 to 64 letters, digits, `_` or `-`), or a `youtube.com` or
+  `youtu.be` link with that ID in `list=`.
+- Anything else is an error (`invalid_channel_file`), never ignored: a typing mistake must
+  not send a video to the wrong channel.
+
+### 7.2 Which file applies
+
+- A `channel.md` applies to its own folder and to every folder below it.
+- Files are read from a root folder down to the content folder. A deeper file overrides a
+  higher one, line by line.
+- One exception: a file that names a channel other than the one inherited from above, or
+  names one where none is inherited, drops the inherited playlist, because a playlist belongs
+  to one channel. Handles are compared without regard to upper or lower case.
+- Where no file names a channel or a playlist, the consumer's own default applies.
+
+### 7.3 Consumers
+
+- The root MUST be a fixed folder, the same on every run, not the path chosen for one run.
+  Otherwise uploading a single folder would miss the files above it.
+- A consumer MUST NOT upload a content folder if any `channel.md` from the root down to it is
+  invalid.
+- `playlist_id` in `metadata.json` is about one video and takes precedence over `channel.md`.
+- A consumer's default playlist belongs to its default channel. It MUST NOT be used for a
+  video that `channel.md` sends to another channel.

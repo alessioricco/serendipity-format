@@ -1,6 +1,6 @@
 {
   "name": "serendipity-format",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Read, write and validate serendipity-format video upload folders",
   "license": "Apache-2.0",
   "repository": {

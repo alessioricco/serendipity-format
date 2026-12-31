@@ -20,7 +20,9 @@ export type ErrorCode =
   | "missing_file"
   | "unexpected_file"
   | "unlisted_file"
-  | "checksum_mismatch";
+  | "checksum_mismatch"
+  // Not about a content folder: a channel.md in a folder above it (SPEC section 7).
+  | "invalid_channel_file";
 
 /** Codes of warnings: the folder stays valid. */
 export type WarningCode = "youtube_txt_mismatch";
