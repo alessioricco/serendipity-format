@@ -38,7 +38,8 @@ git, pinned to a tag.
 7. This repository is public. Never commit credentials, OAuth tokens, channel IDs, playlist
    IDs, real video content, personal data, local absolute paths or host names. Examples use
    placeholder bytes.
-8. The libraries never upload or contact YouTube. That is the uploader's job.
+8. The libraries never upload or contact YouTube. That is the uploader's job. Anything that
+   talks to another service, such as an AI model, goes in `marketing/`, never in a library.
 
 ## Layout
 
@@ -46,7 +47,7 @@ git, pinned to a tag.
 docs/SPEC.md                 the standard (normative)
 docs/HANDOVER.md             state of the work, decisions, context
 docs/PRODUCERS.md            what each app writes today, and how it migrates
-docs/MARKETING.md            design note: SEO and thumbnail tools (separate tool)
+docs/MARKETING.md            design note: SEO and thumbnail tools (built in marketing/)
 schema/metadata.schema.json  JSON Schema for metadata.json
 schema/ready.schema.json     JSON Schema for ready.json
 examples/valid/*             folders that must validate
@@ -54,6 +55,7 @@ examples/invalid/*           folders that must fail with expected-error.txt
 scripts/make_examples.py     regenerates examples/ (stdlib only)
 scripts/check_schema.py      checks the schemas against examples (needs jsonschema)
 python/                      Python package (bundles copies of schema/*.json)
+marketing/                   separate Python package: improves texts with an AI model
 package.json + src/          Node/TypeScript package (reads schema/ directly)
 test/                        Node tests, including the Python/Node parity test
 ```
@@ -66,6 +68,7 @@ python3 -m venv .venv && .venv/bin/pip install jsonschema
 .venv/bin/python scripts/check_schema.py
 cp schema/*.schema.json python/src/serendipity_format/schemas/   # after a schema change
 (cd python && PYTHONPATH=src python3 -m unittest discover -s tests)
+PYTHONPATH=python/src:marketing/src python3 -m unittest discover -s marketing/tests
 npm install && npm test                # builds dist/, runs Node tests and the parity test
 ```
 
