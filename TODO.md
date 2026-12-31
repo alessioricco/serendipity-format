@@ -61,16 +61,18 @@ Marketing layer: see `docs/MARKETING.md`. Decide first:
 - [x] Where it lives: `marketing/` in this repository, its own package (2026-12-31).
 - [x] LLM provider: any OpenAI-style chat server, set in a local `.env`.
 - [x] Which feature goes first: the description.
-- [ ] Approval: for the description a person reads it and seals. Automatic mode per app is
-  still open.
+- [x] Approval: a person always reads the text and seals. No automatic mode for now; look
+  again after about ten real videos (2026-12-31).
 
 Then:
 
 - [x] Description improved with an AI model (`marketing/`, `improve` and `restore`).
 - [x] Try it with a real AI server, on example folders.
 - [x] Try it on a real video folder (2026-12-31).
-- [ ] Title and tag suggestions within the limits; never overwrite without the producer's
-  choice.
+- [x] Title and tag suggestions within the limits (`suggest` and `apply`); nothing changes
+  without a person's choice.
+- [ ] Try titles and tags on a real video folder.
+- [ ] Text on the thumbnail. First choose a look for each channel.
 - [x] `channel.md`: choose the YouTube channel and playlist for a folder tree (SPEC 7), with
   functions to read, resolve and write it in both libraries.
 - [x] Release it as `v1.1.0`.

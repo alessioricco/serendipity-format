@@ -5,9 +5,11 @@ folder only through that library, so every rule of the format still applies.
 """
 
 from .ai import AIError, Settings, SettingsError, chat, load_settings
-from .improve import ImproveError, Result, improve, restore
+from .folder import ImproveError, Result, restore
+from .improve import improve
+from .titles import Suggestions, apply, suggest
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "AIError",
@@ -15,8 +17,11 @@ __all__ = [
     "Result",
     "Settings",
     "SettingsError",
+    "Suggestions",
+    "apply",
     "chat",
     "improve",
     "load_settings",
     "restore",
+    "suggest",
 ]

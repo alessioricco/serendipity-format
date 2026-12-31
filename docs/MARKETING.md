@@ -1,7 +1,7 @@
 # Marketing layer: design note
 
-Status: the first feature, improving the description, is built in `marketing/` (see its
-README). The rest is a proposal. The open decisions are listed at the end and in `TODO.md`.
+Status: improving the description, and suggesting titles and tags, are built in `marketing/`
+(see its README). The rest is a proposal. The open decisions are listed at the end and in `TODO.md`.
 
 ## Goal
 
@@ -55,9 +55,12 @@ ignore and the seal does not cover.
 
 ## Choice, not overwrite
 
-The producer's text is the default. The tool suggests; a person picks, or an app turns on
-automatic mode in its own settings. Automatic mode applies the first suggestion and
-records what it replaced in `source/marketing/`.
+The producer's text is the default. The tool suggests; a person picks and reads the result.
+What it replaces is kept in `source/marketing/`.
+
+There is no automatic mode for now (owner, 2026-12-31): the model can add a small claim that
+no check catches. Look at it again after about ten real videos. If nearly all texts were
+approved unchanged, it could be allowed per app, ambient music first, never for explainers.
 
 The tool never changes `made_for_kids` or `contains_synthetic_media`. Those stay the
 producer app's settings.
@@ -79,8 +82,7 @@ The two options that were weighed:
 
 ## Features, in a likely order
 
-1. SEO text: the description (built), then title options and tags ranked to fit 500
-   characters.
+1. SEO text: the description, title options and tags ranked to fit 500 characters (built).
 2. Thumbnail text overlay, with per-brand fonts and colours, and size checks.
 3. Frame scoring for the base frame (like Farbound's).
 4. Translated titles and descriptions. This needs a new optional field in
@@ -95,6 +97,5 @@ configuration, never in folders and never in a repository.
 
 ## Open decisions
 
-- Automatic mode per app. Today a person reads the text and seals the folder.
-- Which feature comes after the description.
+- The look of the thumbnail text for each channel: font, colours, position.
 - One tool for every brand, or brand settings per app.
