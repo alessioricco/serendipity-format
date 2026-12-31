@@ -7,13 +7,15 @@ folder only through that library, so every rule of the format still applies.
 from .ai import AIError, Settings, SettingsError, chat, load_settings
 from .folder import ImproveError, Result, restore
 from .improve import improve
+from .thumbnails import Phrase, make_thumbnails, restore_thumbnail, use_thumbnail
 from .titles import Suggestions, apply, suggest
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "AIError",
     "ImproveError",
+    "Phrase",
     "Result",
     "Settings",
     "SettingsError",
@@ -22,6 +24,9 @@ __all__ = [
     "chat",
     "improve",
     "load_settings",
+    "make_thumbnails",
     "restore",
+    "restore_thumbnail",
     "suggest",
+    "use_thumbnail",
 ]

@@ -96,7 +96,7 @@ Adoption:
 Adoption is complete: all four apps use format v1. The marketing layer (`MARKETING.md`)
 improves descriptions and suggests titles and tags; what is left is in `TODO.md` under
 "Later". The tool works with a real AI server, and the owner used `improve` on a real video
-folder (2026-12-31); titles and tags were tried on copies only. The model can still add a
+folder (2026-12-31); suggested titles were tried on it too. The model can still add a
 small claim of its own, so the text must be read before sealing.
 
 ## Error codes used by the examples
@@ -185,6 +185,10 @@ libraries never import it. Choices to keep in mind when changing it:
 - A folder with errors is refused: sealing it again would hide damage that was there before.
 - Links, hashtags and numbers are compared with the original. Other facts are left to the
   person who reads the text before sealing.
+- Titles are checked by a second request in a new conversation, so that the model does not
+  defend its own text. A review that misses a title is asked again, never taken as a pass.
+- Pillow is optional and imported only by `draw.py`; the other commands work without it. New
+  thumbnails are always drawn on the original picture, never on words already drawn.
 - Suggestions are saved, so `apply` uses the exact text the person read. They carry the
   folder's `created_at`, and are refused after a new export of the video.
 - Originals and our own last result are kept per field. That is how asking again starts from

@@ -14,6 +14,9 @@ dependencies = [
   "serendipity-format @ git+https://github.com/alessioricco/serendipity-format@v1.0.0#subdirectory=python",
 ]
 
+[project.optional-dependencies]
+thumbnails = ["pillow>=11"]
+
 [project.scripts]
 serendipity-marketing = "serendipity_marketing.cli:main"
 

@@ -1,7 +1,7 @@
 # Marketing layer: design note
 
-Status: improving the description, and suggesting titles and tags, are built in `marketing/`
-(see its README). The rest is a proposal. The open decisions are listed at the end and in `TODO.md`.
+Status: improving the description, suggesting titles and tags, and words on the thumbnail
+are built in `marketing/` (see its README). The rest is a proposal. The open decisions are listed at the end and in `TODO.md`.
 
 ## Goal
 
@@ -46,7 +46,7 @@ consumer, so it may read and write `source/`.
    library (`write_metadata` / `writeMetadata`). The library's checks still apply: title
    1–100, total tags 500, chapters valid.
 4. Thumbnail: draw a phrase on a base frame. Keep the clean frame as
-   `source/thumbnail-base.jpg` so the text can be redrawn. Write the result as the
+   `source/marketing/thumbnail.original.*` so the text can be redrawn. Write the result as the
    folder's one `thumbnail.{jpg,png}`, within YouTube's size limits.
 5. Validate the folder, then seal it (or leave sealing to the producer's existing step).
 
@@ -83,7 +83,7 @@ The two options that were weighed:
 ## Features, in a likely order
 
 1. SEO text: the description, title options and tags ranked to fit 500 characters (built).
-2. Thumbnail text overlay, with per-brand fonts and colours, and size checks.
+2. Thumbnail text overlay and size checks (built, with one look). Per-brand looks are open.
 3. Frame scoring for the base frame (like Farbound's).
 4. Translated titles and descriptions. This needs a new optional field in
    `metadata.json` (a minor, compatible change to format v1) and uploader support.
@@ -97,5 +97,6 @@ configuration, never in folders and never in a repository.
 
 ## Open decisions
 
-- The look of the thumbnail text for each channel: font, colours, position.
+- A second look for the thumbnail text of explainer videos. The first look (owner,
+  2026-12-31) is Roman capitals with a warm glow and an italic line below.
 - One tool for every brand, or brand settings per app.
