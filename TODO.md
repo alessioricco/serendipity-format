@@ -68,7 +68,7 @@ Then:
 
 - [x] Description improved with an AI model (`marketing/`, `improve` and `restore`).
 - [x] Try it with a real AI server, on example folders.
-- [ ] Try it on a real video folder.
+- [x] Try it on a real video folder (2026-12-31).
 - [ ] Title and tag suggestions within the limits; never overwrite without the producer's
   choice.
 - [x] `channel.md`: choose the YouTube channel and playlist for a folder tree (SPEC 7), with
